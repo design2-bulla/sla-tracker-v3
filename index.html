@@ -424,9 +424,32 @@
   .nov-btn-prev:not(:disabled):hover { color:#E35376; }
   .nov-slide-count { font-family:'DM Mono',monospace;font-size:10px;color:#9b6aaa;letter-spacing:1px; }
   .nov-btn-next { width:auto;padding:10px 26px;border-radius:10px; }
+
+  /* ══ TEMA NAVIDEÑO ══ (se activa con body.xmas; botón 🎄 en el encabezado) */
+  #xmas-lights, #xmas-snow { display: none; }
+  body.xmas #xmas-lights { display: block; position: fixed; top: 0; left: 0; right: 0; height: 40px; z-index: 60; pointer-events: none; overflow: hidden; white-space: nowrap; font-size: 0; }
+  body.xmas #xmas-snow { display: block; position: fixed; inset: 0; width: 100%; height: 100%; z-index: 55; pointer-events: none; }
+  .xl-seg { display: inline-block; position: relative; width: 46px; height: 16px; border-bottom: 2px solid #1d5a2f; border-radius: 0 0 50% 50% / 0 0 100% 100%; vertical-align: top; }
+  .xl-bulb { position: absolute; left: 50%; bottom: -13px; width: 9px; height: 13px; margin-left: -4.5px; border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%; background: var(--bc); box-shadow: 0 0 8px 2px var(--bc); animation: xl-twinkle 1.6s ease-in-out infinite; animation-delay: var(--d); }
+  .xl-bulb::before { content: ''; position: absolute; left: 1.5px; top: -3px; width: 6px; height: 4px; background: #1d5a2f; border-radius: 2px 2px 0 0; }
+  @keyframes xl-twinkle { 0%,100% { opacity: 1; filter: brightness(1.15); } 50% { opacity: .35; filter: brightness(.7); } }
+  /* z-index:auto para que las ventanas emergentes (dentro del container) queden por encima de la nieve y las luces */
+  body.xmas .container { padding-top: 52px; z-index: auto; }
+  body.xmas header { position: relative; padding-bottom: 20px; }
+  body.xmas header::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; border-radius: 6px; background: repeating-linear-gradient(-45deg, #d6293e 0 10px, #ffffff 10px 20px); box-shadow: 0 0 0 1px rgba(214,41,62,0.35); }
+  body.xmas .logo { position: relative; }
+  body.xmas .logo::before { content: ''; position: absolute; left: -10px; top: -22px; width: 54px; height: 44px; z-index: 2; transform: rotate(-16deg); background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 44'><path d='M6 36 C8 14 22 4 40 8 C34 14 36 26 46 36 Z' fill='%23d6293e'/><rect x='3' y='32' width='46' height='11' rx='5.5' fill='%23ffffff' stroke='%23d9d9e3' stroke-width='1'/><circle cx='42' cy='8' r='6' fill='%23ffffff' stroke='%23d9d9e3' stroke-width='1'/></svg>") no-repeat center / contain; pointer-events: none; }
+  body.xmas .logo-title { background: linear-gradient(90deg, #E35376 0%, #d6293e 45%, #1f7a3a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #xmas-toggle { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; border: 2px solid #1f7a3a; background: #fff; font-size: 16px; line-height: 1; cursor: pointer; transition: transform .15s, background .15s; padding: 0; }
+  #xmas-toggle:hover { transform: scale(1.1) rotate(-6deg); }
+  body.xmas #xmas-toggle { background: #1f7a3a; border-color: #d6293e; box-shadow: 0 0 10px rgba(214,41,62,0.45); }
+
+  @media (prefers-reduced-motion: reduce) { .xl-bulb { animation: none; } body.xmas #xmas-snow { display: none; } }
 </style>
 </head>
 <body>
+<div id="xmas-lights" aria-hidden="true"></div>
+<canvas id="xmas-snow" aria-hidden="true"></canvas>
 <div class="container">
   <header>
     <div class="logo">
@@ -446,6 +469,7 @@
           </div>
           <span style="font-size:13px;">☀️</span>
         </div>
+        <button type="button" id="xmas-toggle" onclick="toggleXmas()" title="Tema navideño (activar/desactivar)" aria-label="Tema navideño">🎄</button>
         <a href="https://docs.google.com/spreadsheets/d/${SHEET_ID}" id="btn-sheet-link" target="_blank" style="display:inline-flex;align-items:center;gap:6px;background:#750a8b;color:#fff;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;padding:6px 14px;border-radius:20px;text-decoration:none;letter-spacing:0.5px;transition:background 0.15s;" onmouseover="this.style.background='#5a0870'" onmouseout="this.style.background='#750a8b'">
           📊 Ver Excel
         </a>
@@ -690,6 +714,22 @@
         <div class="manual-footer">
           <button class="manual-btn-cancel" onclick="closeCancelConfirm()">No, mantener</button>
           <button class="manual-btn-confirm" style="background:linear-gradient(135deg,#c0392b,#E35376);" onclick="confirmCancelYes()">Sí, cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MÁXIMO DE TAREAS ACTIVAS — aviso al intentar abrir una cuarta -->
+    <div class="manual-overlay" id="max-active-overlay" style="display:none;" onclick="if(event.target===this)closeMaxActive()">
+      <div class="manual-modal" style="max-width:380px;text-align:center;">
+        <div class="manual-header" style="background:linear-gradient(135deg,#F57C20,#E35376);">
+          <div class="manual-tag">✋ Máximo 3 tareas activas</div>
+          <div class="manual-title" style="font-size:22px;line-height:1.25;">No te pongas loco 😅</div>
+        </div>
+        <div class="manual-body">
+          <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:#2a0035;line-height:1.4;padding:6px 0;">Toma un respiro y termina las demás. 😮‍💨</div>
+        </div>
+        <div class="manual-footer">
+          <button class="manual-btn-confirm" style="width:100%;background:linear-gradient(135deg,#F57C20,#E35376);" onclick="closeMaxActive()">Ok, respiro y sigo 💪</button>
         </div>
       </div>
     </div>
@@ -1565,10 +1605,14 @@ function taskPieceCount(t) {
 // cliente. Los ajustes (incluyendo Ajuste Emplifi) y las tareas de
 // "No Diseño" (reunión, Emplifi, grillas) no cuentan para la meta.
 const DAILY_GOAL = 10;
+// Un tipo "Ajuste", "Ajuste Ortográfico" o "Ajuste Visual" es un ajuste aunque
+// no se haya marcado el checkbox (pasaba sobre todo en registros manuales).
+const isAjusteTipo = ty => String(ty || '').split(',').some(x => x.trim().startsWith('Ajuste'));
+const isAjusteTask = t => !!(t.isAjuste || t.isEmplifi || isAjusteTipo(t.type));
 function taskGoalWeight(t) {
   // isEmplifi ("¿Ajuste Emplifi?") es también un tipo de ajuste — igual que
   // isAjuste, no debe contar como arte nuevo para la meta diaria.
-  if (t.category === 'No Diseño' || t.isAjuste || t.isEmplifi) return 0;
+  if (t.category === 'No Diseño' || isAjusteTask(t)) return 0;
   return taskPieceCount(t);
 }
 const SERVICE_ACCOUNT = {
@@ -2236,7 +2280,7 @@ async function syncTaskToSheet(task) {
       // Un Ajuste Emplifi también es un ajuste — la columna "Ajuste" debe
       // marcar "Sí" en ambos casos, para que se vea correcto aunque solo
       // se mire esta columna sin fijarse en la de Emplifi.
-      (task.isAjuste || task.isEmplifi) ? 'Sí' : 'No',
+      isAjusteTask(task) ? 'Sí' : 'No',
       ajusteRoundLabel,
       task.isEmplifi ? 'Sí' : 'No',
       new Date(task.startTime).toLocaleTimeString('es-PA',{hour:'2-digit',minute:'2-digit'}),
@@ -2520,6 +2564,16 @@ function renderActiveTimers() {
   });
 }
 
+// Tope de 3 tareas activas a la vez: al intentar una cuarta sale un aviso
+// bien visible (no solo el toast, que se pasa por alto).
+const MAX_ACTIVE_TASKS = 3;
+function maxActiveReached() {
+  if (activeTasks.length < MAX_ACTIVE_TASKS) return false;
+  document.getElementById('max-active-overlay').style.display = 'flex';
+  return true;
+}
+function closeMaxActive() { document.getElementById('max-active-overlay').style.display = 'none'; }
+
 function startTask() {
   const name = document.getElementById('task-name').value.trim();
   const isAjuste = document.getElementById('is-ajuste').checked;
@@ -2529,7 +2583,7 @@ function startTask() {
   if (!selClient)            { showToast('🏢 Falta seleccionar el Cliente', 'warning'); hiBlock('drop-client'); return; }
   if (!selTypes.length)      { showToast('🎨 Falta seleccionar el Tipo de tarea', 'warning'); hiBlock('drop-type'); return; }
   if ((isAjuste || isEmplifi) && selClient === 'Novey' && !selAjusteRound) { showToast('🔢 Indica qué ronda de ajuste es (Novey)', 'warning'); hiBlock('novey-ajuste-round'); return; }
-  if (activeTasks.length >= 3) { showToast('Máximo 3 tareas activas a la vez', 'warning'); return; }
+  if (maxActiveReached()) return;
 
   const id = Date.now();
   const task = { name, designer:selDesigner, client:selClient||'—', type:selTypes.length?selTypes.join(', '):'—', qty:selQty, category:selCategory||'—', isAjuste, isEmplifi, ajusteRound:((isAjuste || isEmplifi) && selClient==='Novey')?selAjusteRound:null, startTime:new Date().toISOString() };
@@ -2592,7 +2646,7 @@ function updateEmplifiButtonUI() {
 
 function startQuickTask(kind) {
   if (!selDesigner) { showToast('👤 Selecciona tu nombre de diseñador arriba', 'warning'); document.querySelector('.user-bar').scrollIntoView({behavior:'smooth',block:'center'}); return; }
-  if (activeTasks.length >= 3) { showToast('Máximo 3 tareas activas a la vez', 'warning'); return; }
+  if (maxActiveReached()) return;
 
   let name, type;
   if (kind === 'meet') {
@@ -2651,7 +2705,7 @@ function openManualEntry() {
   const isAjusteChecked = document.getElementById('is-ajuste').checked;
   const isEmplifiChecked = document.getElementById('is-emplifi').checked;
   if ((isAjusteChecked || isEmplifiChecked) && selClient === 'Novey' && !selAjusteRound) { showToast('🔢 Indica qué ronda de ajuste es (Novey)', 'warning'); hiBlock('novey-ajuste-round'); return; }
-  if (activeTasks.length >= 3) { showToast('Máximo 3 tareas activas a la vez', 'warning'); return; }
+  if (maxActiveReached()) return;
 
   const now = new Date();
   const startEstimate = new Date(now.getTime() - 30*60000);
@@ -2938,8 +2992,13 @@ function capFirst(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 // corrige un dato directamente en el Sheet, los dos resúmenes lo reflejan.
 // Columnas: 0 Fecha, 1 Diseñador, 2 Tarea, 3 Cliente, 4 Categoría, 5 Tipo,
 // 6 Cant. Piezas, 7 Ajuste, ...
-const isNewRow = r => r[4] !== 'No Diseño' && r[7] !== 'Sí' && r[9] !== 'Sí';
-const isAjusteRow = r => r[7] === 'Sí' || r[9] === 'Sí';
+// Una fila es ajuste si lo dice la columna Ajuste o Emplifi (aunque alguien la
+// haya escrito a mano: "si", "SÍ"...), si el Tipo es un tipo de Ajuste, o si
+// tiene N° de ajuste (columna 8). Así un registro manual de ajuste nunca
+// cuenta como arte nuevo / entregable.
+const esSi = v => String(v || '').trim().toLowerCase().replace('í','i') === 'si';
+const isAjusteRow = r => esSi(r[7]) || esSi(r[9]) || isAjusteTipo(r[5]) || (!!r[8] && r[8] !== '—' && r[8] !== '-');
+const isNewRow = r => r[4] !== 'No Diseño' && !isAjusteRow(r);
 // Un carrusel cuenta como 1 sola pieza, sin importar la cantidad registrada
 // en la columna "Cant. Piezas" (columna 6, Tipo en columna 5).
 const rowPieceCount = r => (r[5] || '').includes('Carrusel') ? 1 : (parseInt(r[6],10) || 1);
@@ -3380,7 +3439,7 @@ function renderTasks() {
   // "No Diseño" no cuentan (ver taskGoalWeight()/taskPieceCount()).
   const doneTasksToday = tasks.filter(t=>t.status==='Completada');
   const weightedToday = doneTasksToday.reduce((sum,t)=>sum+taskGoalWeight(t), 0);
-  const noveyNewToday = doneTasksToday.filter(t=>t.client==='Novey' && !t.isAjuste && !t.isEmplifi && t.category!=='No Diseño').reduce((s,t)=>s+taskPieceCount(t), 0);
+  const noveyNewToday = doneTasksToday.filter(t=>t.client==='Novey' && !isAjusteTask(t) && t.category!=='No Diseño').reduce((s,t)=>s+taskPieceCount(t), 0);
   const fmtGoalNum = n => Number.isInteger(n) ? n : n.toFixed(1);
   const pctGoal = Math.min(Math.round((weightedToday/DAILY_GOAL)*100), 100);
   const remaining = Math.max(DAILY_GOAL - weightedToday, 0);
@@ -3506,6 +3565,99 @@ initEmplifiReminders();
 // del SLA en un cierre inesperado del navegador.
 window.addEventListener('pagehide', () => { if (activeTasks.length > 0) saveActiveTasks(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && activeTasks.length > 0) saveActiveTasks(); });
+
+// ══ TEMA NAVIDEÑO ══════════════════════════════════════════════════
+// Decoración puramente visual (luces, nieve suave, gorro de Santa y franja de
+// bastón de caramelo). No toca ningún dato ni flujo. Se enciende solo entre el
+// 25-nov y el 6-ene; el botón 🎄 lo apaga/enciende y recuerda la elección.
+(function () {
+  const LS_KEY = 'sla_xmas';
+  const lsGet = () => { try { return localStorage.getItem(LS_KEY); } catch (e) { return null; } };
+  const lsSet = v => { try { localStorage.setItem(LS_KEY, v); } catch (e) {} };
+  function inSeason() {
+    const d = new Date(), m = d.getMonth() + 1, day = d.getDate();
+    return (m === 11 && day >= 25) || m === 12 || (m === 1 && day <= 6);
+  }
+  let snowRAF = null, flakes = [];
+  const subEl = () => document.querySelector('.logo-sub');
+  let origSub = null;
+
+  function buildLights() {
+    const box = document.getElementById('xmas-lights');
+    if (!box) return;
+    const colors = ['#ff3b4e', '#35d06a', '#ffd34d', '#3db9ff', '#ff3b4e', '#35d06a'];
+    const n = Math.ceil(window.innerWidth / 46) + 1;
+    let html = '';
+    for (let i = 0; i < n; i++) {
+      html += `<span class="xl-seg"><i class="xl-bulb" style="--bc:${colors[i % colors.length]};--d:${((i * 0.37) % 1.6).toFixed(2)}s"></i></span>`;
+    }
+    box.innerHTML = html;
+  }
+
+  function startSnow() {
+    const cv = document.getElementById('xmas-snow');
+    if (!cv || snowRAF) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = cv.getContext('2d');
+    function size() {
+      const dpr = window.devicePixelRatio || 1;
+      cv.width = Math.floor(window.innerWidth * dpr);
+      cv.height = Math.floor(window.innerHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    size();
+    window.addEventListener('resize', size);
+    const count = window.innerWidth < 700 ? 28 : 55;
+    flakes = Array.from({ length: count }, () => ({
+      x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight,
+      r: 1.2 + Math.random() * 2.6, v: 0.35 + Math.random() * 0.9, ph: Math.random() * 6.28, sw: 0.4 + Math.random() * 0.8
+    }));
+    let t = 0;
+    (function frame() {
+      if (!document.body.classList.contains('xmas')) { snowRAF = null; return; }
+      snowRAF = requestAnimationFrame(frame);
+      if (document.hidden) return;
+      t += 0.012;
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      ctx.fillStyle = dark ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.95)';
+      ctx.strokeStyle = dark ? 'rgba(255,255,255,0)' : 'rgba(110,140,205,0.55)';
+      ctx.lineWidth = 1;
+      flakes.forEach(f => {
+        f.y += f.v; f.x += Math.sin(t * f.sw + f.ph) * 0.45;
+        if (f.y > window.innerHeight + 6) { f.y = -6; f.x = Math.random() * window.innerWidth; }
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.2832); ctx.fill(); ctx.stroke();
+      });
+    })();
+  }
+
+
+  function apply(on) {
+    document.body.classList.toggle('xmas', on);
+    const btn = document.getElementById('xmas-toggle');
+    if (btn) btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    const sub = subEl();
+    if (sub) {
+      if (origSub === null) origSub = sub.textContent;
+      sub.textContent = on ? 'Equipo de Diseño · ¡Felices Fiestas! 🎁' : origSub;
+    }
+    if (on) { buildLights(); startSnow(); }
+    else {
+      const cv = document.getElementById('xmas-snow');
+      if (cv) cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
+    }
+  }
+
+  window.toggleXmas = function () {
+    const on = !document.body.classList.contains('xmas');
+    lsSet(on ? 'on' : 'off');
+    apply(on);
+  };
+
+  window.addEventListener('resize', () => { if (document.body.classList.contains('xmas')) buildLights(); });
+  const saved = lsGet();
+  apply(saved === 'on' || (saved !== 'off' && inSeason()));
+})();
 </script>
 </body>
 </html>
