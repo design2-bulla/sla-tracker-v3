@@ -1852,6 +1852,7 @@ const DEF_TYPES   = [
 
 // ── STATE ────────────────────────────────────────────────────────
 let tasks = [], selClient = '', selTypes = [], selDesigner = '', selQty = 1, selCategory = '';
+let _registroPrevCount = null; // declarado arriba: renderTasks() corre al cargar, antes del resto del script
 let selChecklistId = null; // ítem del checklist que originó el formulario actual (declarado arriba: selectDesigner() corre al cargar)
 let clients = [...DEF_CLIENTS];
 let lastResumenType = null; // 'personal' | 'team' — para el botón de refrescar del modal de resumen
@@ -3915,7 +3916,6 @@ function toggleRegistro() {
   try { localStorage.setItem('sla_registro_open', open ? '1' : '0'); } catch (e) {}
   applyRegistroState(open);
 }
-let _registroPrevCount = null;
 function updateRegistroHeader() {
   const chip = document.getElementById('registro-chip'), last = document.getElementById('registro-last');
   if (!chip) return;
@@ -4071,8 +4071,9 @@ document.getElementById('new-client').addEventListener('keydown',e=>{if(e.key===
 document.getElementById('new-type').addEventListener('keydown',e=>{if(e.key==='Enter')addType();});
 
 // ── STORAGE ──────────────────────────────────────────────────────
+window.addEventListener('load', () => { try { renderTasks(); } catch (e) { console.error('renderTasks(load):', e && e.message); } });
 function lsSaveTasks(){try{localStorage.setItem('sla_tasks_'+new Date().toDateString(),JSON.stringify(tasks));}catch(e){}}
-function lsLoadTasks(){try{const s=localStorage.getItem('sla_tasks_'+new Date().toDateString());if(s)tasks=JSON.parse(s);renderTasks();}catch(e){}}
+function lsLoadTasks(){try{const s=localStorage.getItem('sla_tasks_'+new Date().toDateString());if(s)tasks=JSON.parse(s);renderTasks();}catch(e){console.error('lsLoadTasks:',e&&e.message);}}
 function lsSave(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 function lsLoad(k,def){try{const s=localStorage.getItem(k);return s?JSON.parse(s):[...def];}catch(e){return[...def];}}
 setInterval(lsSaveTasks,15000);
