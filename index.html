@@ -235,9 +235,27 @@
   .tasks-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
   .task-count { font-family: 'DM Mono', monospace; font-size: 12px; color: #750a8b; margin-top: 4px; }
   .tasks-list { display: flex; flex-direction: column; gap: 10px; }
+  /* Registro del día: se abre/cierra con un clic y la lista se desliza */
+  .registro-toggle { cursor:pointer; user-select:none; align-items:center; gap:12px; padding:12px 16px; border:2px solid rgba(117,10,139,0.25); border-radius:14px; background:#fff; transition:border-color .15s, box-shadow .15s; }
+  .registro-toggle:hover, .registro-toggle:focus-visible { border-color:#F57C20; box-shadow:0 0 0 3px rgba(245,124,32,0.18); outline:none; }
+  .registro-last { font-family:'DM Mono',monospace; font-size:10px; color:#7a4a8a; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:60vw; }
+  .registro-right { display:flex; align-items:center; gap:10px; flex-shrink:0; }
+  .registro-chip { min-width:30px; text-align:center; font-family:'Syne',sans-serif; font-weight:800; font-size:14px; color:#fff; background:linear-gradient(135deg,#F57C20,#E35376); border-radius:99px; padding:3px 10px; }
+  [data-theme="dark"] .registro-toggle { background:#2a0040; border-color:rgba(192,99,168,0.4); }
+  [data-theme="dark"] .registro-last { color:#d9b8e6; }
+  [data-theme="dark"] .registro-toggle .task-count { color:#fff8ee; }
+  .registro-arrow { font-size:16px; color:#750a8b; transition:transform .2s; }
+  .registro-toggle.open .registro-arrow { transform:rotate(90deg); }
+  .registro-toggle.open .registro-last { display:none; }
+  .registro-body { margin-top:10px; }
+  .registro-body .tasks-list { max-height:min(460px, 60vh); overflow-y:auto; padding-right:6px; scrollbar-width:thin; scrollbar-color:#F57C20 transparent; overscroll-behavior:contain; }
+  .registro-body .tasks-list::-webkit-scrollbar { width:8px; }
+  .registro-body .tasks-list::-webkit-scrollbar-thumb { background:#F57C20; border-radius:8px; }
+  @keyframes registro-pop { 0%{transform:scale(1)} 40%{transform:scale(1.35)} 100%{transform:scale(1)} }
+  .registro-chip.pop { animation:registro-pop .5s ease; }
   .task-card { background: var(--task-card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 14px; animation: fadeIn 0.25s ease; }
   @media(max-width:600px){.task-card{grid-template-columns:1fr;}}
-  .task-card-name { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  .task-card-name { font-size: 15px; font-weight: 600; margin-bottom: 6px; color: #fff8ee; }
   .task-card-meta { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
   .tag { font-family: 'DM Mono', monospace; font-size: 10px; padding: 3px 8px; border-radius: 4px; letter-spacing: 0.5px; }
   .tag-type { background: rgba(255,255,255,0.12); color: var(--accent2); }
@@ -413,6 +431,15 @@
   .ajuste-round-btn:hover { background:rgba(227,83,118,0.1); }
   .ajuste-round-btn.active { background:#E35376; color:#fff; border-color:#E35376; }
   .ajuste-round-btn[data-round="4"].active { background:linear-gradient(135deg,#c0392b,#E35376); border-color:#c0392b; }
+  .ajustes-bar-block { min-width:170px; max-width:220px; flex:1 1 170px; display:flex; flex-direction:column; gap:6px; }
+  .ajustes-bar-track { height:12px; border-radius:99px; background:rgba(227,83,118,0.15); overflow:hidden; }
+  .ajustes-bar-fill { height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg,#F57C20,#E35376); transition:width .4s ease; }
+  .ajuste-stepper { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .ajuste-stepper button { width:36px; height:36px; border-radius:10px; border:2px solid rgba(227,83,118,0.5); background:var(--form-bg,#fff); color:#E35376; font-family:'Syne',sans-serif; font-size:20px; font-weight:800; line-height:1; cursor:pointer; transition:all .15s; }
+  .ajuste-stepper button:hover { background:#E35376; color:#fff; transform:translateY(-1px); }
+  #ajuste-round-display { min-width:48px; text-align:center; font-family:'Syne',sans-serif; font-size:26px; font-weight:800; color:#E35376; }
+  #ajuste-round-display.fuera-contrato { color:#c0392b; }
+  .ajuste-stepper-hint { font-family:'DM Mono',monospace; font-size:10px; color:var(--muted); }
   .novey-ajuste-panel { margin-top:14px; background:rgba(227,83,118,0.06); border:2px dashed rgba(227,83,118,0.4); border-radius:12px; padding:14px 16px; }
   .nov-dots { display:flex;justify-content:center;gap:6px;padding-bottom:16px; }
   .nov-dot-item { width:7px;height:7px;border-radius:50%;background:rgba(117,10,139,0.2);transition:all 0.25s; }
@@ -424,6 +451,78 @@
   .nov-btn-prev:not(:disabled):hover { color:#E35376; }
   .nov-slide-count { font-family:'DM Mono',monospace;font-size:10px;color:#9b6aaa;letter-spacing:1px; }
   .nov-btn-next { width:auto;padding:10px 26px;border-radius:10px; }
+
+
+
+  /* ══ CHECKLIST DEL DÍA ══ */
+  .checklist-card { background:#fff; border:2px solid rgba(117,10,139,0.25); border-radius:14px; margin-bottom:16px; overflow:hidden; transition:border-color .15s; }
+  .checklist-card:hover { border-color:rgba(245,124,32,0.6); }
+  .checklist-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; cursor:pointer; user-select:none; }
+  .checklist-head:focus-visible { outline:3px solid rgba(245,124,32,0.35); outline-offset:-3px; }
+  .checklist-sub { font-family:'DM Mono',monospace; font-size:10px; color:#7a4a8a; margin-top:3px; }
+  .checklist-card.open .registro-arrow { transform:rotate(90deg); }
+  .checklist-body { padding:4px 16px 14px; border-top:1px dashed rgba(117,10,139,0.25); }
+  .checklist-add { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
+  .checklist-add input, .checklist-add select { font-family:'DM Mono',monospace; font-size:12px; padding:8px 10px; border-radius:10px; border:2px solid rgba(117,10,139,0.25); background:#fff; color:#2a0035; min-width:0; }
+  .checklist-add input { flex:2 1 220px; }
+  .checklist-add select { flex:1 1 120px; max-width:170px; }
+  .checklist-add input:focus, .checklist-add select:focus { outline:none; border-color:#F57C20; box-shadow:0 0 0 3px rgba(245,124,32,0.2); }
+  .checklist-add-btn { font-family:'Syne',sans-serif; font-weight:700; font-size:12px; padding:8px 16px; border:none; border-radius:10px; cursor:pointer; color:#fff; background:linear-gradient(135deg,#F57C20,#E35376); }
+  .checklist-add-btn:hover { filter:brightness(1.08); }
+  .checklist-paste-row { display:flex; align-items:center; gap:8px; margin:-2px 0 12px; flex-wrap:wrap; }
+  .cl-paste-btn { font-family:'Syne',sans-serif; font-weight:700; font-size:12px; padding:8px 14px; border-radius:10px; cursor:pointer; color:#750a8b; background:#fff; border:2px solid #750a8b; }
+  .cl-paste-btn:hover { background:#750a8b; color:#fff; }
+  .cl-help-btn { width:26px; height:26px; border-radius:50%; border:2px solid #750a8b; background:#fff; color:#750a8b; font-weight:800; font-size:13px; line-height:1; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+  .cl-help-btn:hover, .cl-help-btn.on { background:#F5C842; border-color:#F5C842; color:#2a0035; }
+  .cl-help { display:none; font-family:'DM Mono',monospace; font-size:11px; line-height:1.55; color:#2a0035; background:#fffaf0; border:2px dashed #F5C842; border-radius:12px; padding:12px 14px; margin:0 0 12px; }
+  .cl-help.open { display:block; }
+  .cl-help code { background:#f3e6f7; color:#750a8b; padding:1px 6px; border-radius:6px; font-weight:700; white-space:nowrap; }
+  .cl-help .cl-ex { display:block; margin:3px 0; }
+  .cl-prev-row { display:flex; gap:8px; align-items:flex-start; padding:8px 10px; border-radius:10px; background:#faf4fc; border:1px solid rgba(117,10,139,.18); margin-bottom:6px; font-family:'DM Mono',monospace; font-size:12px; color:#2a0035; }
+  .cl-prev-row.dup { opacity:.5; }
+  .cl-prev-name { font-weight:700; margin-bottom:4px; word-break:break-word; }
+  .cl-chip { display:inline-block; font-size:10px; font-weight:700; padding:2px 8px; border-radius:20px; margin:0 4px 3px 0; background:#750a8b; color:#fff; }
+  .cl-chip.cat { background:#2da898; } .cl-chip.typ { background:#F57C20; } .cl-chip.aj { background:#E35376; }
+  .cl-chip.miss { background:transparent; color:#a98ab3; border:1px dashed #c9aad3; font-weight:600; }
+  .cl-chip.inf { outline:2px dotted rgba(0,0,0,.25); outline-offset:1px; }
+  .cl-old { font-size:10px; color:#E35376; font-weight:700; margin-left:6px; }
+  .checklist-items { display:flex; flex-direction:column; gap:6px; max-height:300px; overflow-y:auto; padding-right:4px; }
+  .cl-item { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:10px; border:1.5px solid rgba(117,10,139,0.18); background:rgba(117,10,139,0.04); transition:background .15s, border-color .15s; }
+  .cl-item:hover { border-color:#F57C20; background:rgba(245,124,32,0.08); }
+  .cl-item.loaded { border-color:#2da898; background:rgba(61,191,176,0.12); }
+  .cl-item.done { opacity:.6; }
+  .cl-item.done .cl-name { text-decoration:line-through; }
+  .cl-item input[type=checkbox] { width:20px; height:20px; accent-color:#2da898; cursor:pointer; flex-shrink:0; }
+  .cl-main { flex:1; min-width:0; }
+  .cl-name { font-family:'Syne',sans-serif; font-weight:700; font-size:13px; color:#2a0035; word-break:break-word; }
+  .cl-tags { font-family:'DM Mono',monospace; font-size:10px; color:#7a4a8a; margin-top:2px; }
+  .cl-state { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:1px; text-transform:uppercase; font-weight:700; color:#2da898; white-space:nowrap; }
+  .cl-del { background:none; border:none; color:#b07aa0; font-size:15px; cursor:pointer; padding:2px 6px; border-radius:6px; }
+  .cl-del:hover { color:#c0392b; background:rgba(192,57,43,0.1); }
+  .checklist-empty { font-family:'DM Mono',monospace; font-size:11px; color:#7a4a8a; padding:6px 2px; }
+  .checklist-note { font-family:'DM Mono',monospace; font-size:10px; color:#7a4a8a; line-height:1.7; margin-top:10px; }
+  .form-flash { animation:form-flash 1.1s ease; }
+  @keyframes form-flash { 0%{box-shadow:0 0 0 0 rgba(61,191,176,0.9)} 40%{box-shadow:0 0 0 8px rgba(61,191,176,0.35)} 100%{box-shadow:0 0 0 0 rgba(61,191,176,0)} }
+  [data-theme="dark"] .checklist-card { background:#2a0040; border-color:rgba(192,99,168,0.4); }
+  [data-theme="dark"] .checklist-add input, [data-theme="dark"] .checklist-add select { background:#1a0028; color:#fff8ee; border-color:rgba(192,99,168,0.4); }
+  [data-theme="dark"] .cl-name { color:#fff8ee; }
+  [data-theme="dark"] .cl-tags, [data-theme="dark"] .checklist-sub, [data-theme="dark"] .checklist-note, [data-theme="dark"] .checklist-empty { color:#d9b8e6; }
+
+  /* ══ CATEGORÍAS con color propio + iluminación al pasar el mouse ══ */
+  .cat-pill[data-val] { --cc:#750a8b; border:2px solid var(--cc); color:color-mix(in srgb, var(--cc) 45%, #fff); background:color-mix(in srgb, var(--cc) 24%, transparent); font-weight:600; padding:5px 13px; transition:background .15s, color .15s, box-shadow .18s, transform .15s, border-color .15s; }
+  .cat-pill[data-val="Grilla de Contenido"] { --cc:#1fa89a; }
+  .cat-pill[data-val="Redes Sociales"] { --cc:#E35376; }
+  .cat-pill[data-val="Proyecto"] { --cc:#B04BD0; }
+  .cat-pill[data-val="Diseño Gráfico General"] { --cc:#2f7de1; }
+  .cat-pill[data-val="Material Impreso"] { --cc:#2e9e5b; }
+  .cat-pill[data-val="Pauta"] { --cc:#7f64f0; }
+  .cat-pill[data-val]:hover { background:#FFE680 !important; border-color:#FFC400 !important; color:#4a2400 !important; box-shadow:0 0 0 3px rgba(255,214,64,0.45), 0 0 16px 3px rgba(255,214,64,0.75); transform:translateY(-1px) scale(1.06); }
+  .cat-pill[data-val].active { background:var(--cc) !important; border-color:var(--cc) !important; color:#fff !important; box-shadow:0 2px 10px color-mix(in srgb, var(--cc) 55%, transparent); }
+  .cat-pill[data-val].active:hover { background:#FFE680 !important; border-color:#FFC400 !important; color:#4a2400 !important; }
+  [data-theme="dark"] .cat-pill[data-val] { color:color-mix(in srgb, var(--cc) 55%, #fff) !important; border-color:var(--cc) !important; background:color-mix(in srgb, var(--cc) 22%, transparent) !important; }
+  [data-theme="dark"] .cat-pill[data-val]:hover { background:#FFF3B0 !important; border-color:#FFD34D !important; color:#3a1a00 !important; }
+  [data-theme="dark"] .cat-pill[data-val].active { background:var(--cc) !important; color:#fff !important; }
+  [data-theme="dark"] .cat-pill[data-val].active:hover { background:#FFF3B0 !important; color:#3a1a00 !important; }
 
   /* ══ TEMA NAVIDEÑO ══ (se activa con body.xmas; botón 🎄 en el encabezado) */
   #xmas-lights, #xmas-snow { display: none; }
@@ -544,6 +643,16 @@
           </div>
         </div>
 
+        <!-- AJUSTES DEL DÍA — barra (mismo estilo de progreso, escala de referencia /10) -->
+        <div class="ajustes-bar-block" title="Piezas de ajuste completadas hoy (la barra usa 10 como referencia visual; no es una meta)">
+          <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1.5px;color:#E35376;text-transform:uppercase;font-weight:700;white-space:nowrap;">🔧 Ajustes hoy</div>
+          <div class="ajustes-bar-track"><div id="ajustes-bar-fill" class="ajustes-bar-fill"></div></div>
+          <div style="display:flex;justify-content:space-between;gap:10px;font-family:'DM Mono',monospace;font-size:11px;color:var(--day-text);">
+            <span><b id="ajustes-bar-num" style="font-family:'Syne',sans-serif;font-size:15px;color:#E35376;">0</b> <span id="ajustes-bar-word">ajustes</span></span>
+            <span id="ajustes-bar-sub">0 de Novey</span>
+          </div>
+        </div>
+
         <div class="productividad-divider"></div>
         <!-- RESUMEN DEL DÍA -->
         <div style="display:flex;flex-direction:column;gap:8px;">
@@ -553,6 +662,34 @@
             <button class="resumen-btn" id="btn-resumen-equipo" onclick="generateTeamSummary()" style="padding:6px 12px;font-size:11px;">📊 Equipo</button>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- CHECKLIST DEL DÍA (opcional) — el estatus general de las cuentas de la mañana -->
+    <div class="checklist-card" id="checklist-card">
+      <div class="checklist-head" id="checklist-head" role="button" tabindex="0" aria-expanded="false" onclick="toggleChecklist()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleChecklist()}">
+        <div style="min-width:0;">
+          <div class="section-label">☑️ CHECKLIST DEL DÍA <span style="opacity:.6;text-transform:none;letter-spacing:0;">· opcional</span></div>
+          <div class="checklist-sub" id="checklist-sub">Tu estatus de la mañana: marca una tarea y se carga lista en Nueva tarea</div>
+        </div>
+        <div class="registro-right"><span class="registro-chip" id="checklist-chip">0/0</span><span class="registro-arrow" id="checklist-arrow">▸</span></div>
+      </div>
+      <div class="checklist-body" id="checklist-body" style="display:none;">
+        <div class="checklist-add">
+          <input type="text" id="cl-name" maxlength="90" placeholder="Agregar tarea del día… (Enter)" onkeydown="if(event.key==='Enter'){event.preventDefault();addChecklistItem()}">
+          <select id="cl-client" title="Cliente (opcional)"></select>
+          <select id="cl-category" title="Categoría (opcional)"></select>
+          <select id="cl-type" title="Tipo (opcional)"></select>
+          <button type="button" class="checklist-add-btn" onclick="addChecklistItem()">＋ Agregar</button>
+        </div>
+        <div class="checklist-paste-row">
+          <button type="button" class="cl-paste-btn" onclick="openClPaste()">📋 Pega tu checklist</button>
+          <button type="button" class="cl-help-btn" id="cl-help-btn" title="¿Cómo pego mi checklist?" aria-label="¿Cómo pego mi checklist?" onclick="toggleClHelp()">?</button>
+          <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);">Una tarea por línea: <b>Cliente - lo que harás</b></span>
+        </div>
+        <div class="cl-help" id="cl-help"></div>
+        <div id="checklist-items" class="checklist-items"></div>
+        <div class="checklist-note">Es solo una ayuda: puedes ignorarla y crear tareas como siempre. Al marcar una, se llena Nueva tarea (nombre, cliente, categoría y tipo) y solo te queda dar <b>Iniciar timer</b>; cuando la completes se tacha sola. Lo que quede pendiente pasa al día siguiente.</div>
       </div>
     </div>
 
@@ -645,14 +782,14 @@
           </div>
         </div>
 
-        <!-- SELECTOR DE RONDA DE AJUSTE — solo Novey + Es ajuste activo -->
+        <!-- CONTADOR DE AJUSTE — aparece con "Es ajuste" / "Ajuste Emplifi", para TODOS los clientes -->
         <div id="novey-ajuste-round" class="novey-ajuste-panel" style="display:none;">
-          <label style="font-size:10px;font-family:'DM Mono',monospace;color:#E35376;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;display:block;margin-bottom:8px;">🔢 ¿Qué ronda de ajuste es esta? (Novey)</label>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="ajuste-round-btn" data-round="1" onclick="selectAjusteRound(1)">1ra</button>
-            <button type="button" class="ajuste-round-btn" data-round="2" onclick="selectAjusteRound(2)">2da</button>
-            <button type="button" class="ajuste-round-btn" data-round="3" onclick="selectAjusteRound(3)">3ra</button>
-            <button type="button" class="ajuste-round-btn" data-round="4" onclick="selectAjusteRound(4)">4ta o más ⚠️</button>
+          <label id="ajuste-round-label" style="font-size:10px;font-family:'DM Mono',monospace;color:#E35376;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;display:block;margin-bottom:8px;">🔢 ¿Qué número de ajuste es este?</label>
+          <div class="ajuste-stepper">
+            <button type="button" id="ajuste-minus" aria-label="Menos" onclick="setAjusteRound(selAjusteRound-1)">−</button>
+            <span id="ajuste-round-display">1</span>
+            <button type="button" id="ajuste-plus" aria-label="Más" onclick="setAjusteRound(selAjusteRound+1)">+</button>
+            <span class="ajuste-stepper-hint">ajuste #<b id="ajuste-round-hint">1</b> de esta pieza</span>
           </div>
           <div id="ajuste-round-note" style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-top:8px;display:none;"></div>
         </div>
@@ -756,6 +893,28 @@
       </div>
     </div>
 
+    <!-- PEGAR CHECKLIST -->
+    <div class="manual-overlay" id="cl-paste-overlay" style="display:none;">
+      <div class="manual-modal" style="max-width:640px;max-height:94vh;display:flex;flex-direction:column;">
+        <div class="manual-header" style="background:linear-gradient(135deg,#F57C20,#E35376);">
+          <div class="manual-tag">📋 Pega tu checklist</div>
+          <div class="manual-title">Una tarea por línea</div>
+          <div class="manual-sub">Reconozco cliente, tipo de arte y categoría por lo que escribas</div>
+        </div>
+        <div class="manual-body" style="overflow-y:auto;flex:1 1 auto;min-height:0;">
+          <div class="cl-help open" id="cl-help-modal" style="margin-bottom:10px;"></div>
+          <div class="manual-field">
+            <textarea id="cl-paste-text" rows="6" placeholder="Cerro Punta - carrusel Día del Padre&#10;Novey - arte grilla carrusel Black Week&#10;Novey - ajuste historia promo" oninput="renderClPastePreview()" style="width:100%;box-sizing:border-box;font-family:'DM Mono',monospace;font-size:12px;padding:10px;border-radius:10px;border:2px solid rgba(117,10,139,.3);resize:vertical;"></textarea>
+          </div>
+          <div id="cl-paste-preview" style="max-height:240px;overflow:auto;"></div>
+        </div>
+        <div class="manual-footer">
+          <button class="manual-btn-cancel" onclick="closeClPaste()">Cancelar</button>
+          <button class="manual-btn-confirm" id="cl-paste-confirm" style="background:linear-gradient(135deg,#F57C20,#E35376);" onclick="confirmClPaste()">＋ Agregar</button>
+        </div>
+      </div>
+    </div>
+
     <!-- RESUMEN DEL DÍA MODAL -->
     <div class="manual-overlay" id="resumen-overlay" style="display:none;">
       <div class="resumen-modal">
@@ -814,12 +973,18 @@
 
     <div id="active-timers-container"></div>
 
-    <div class="tasks-header">
-      <div>
+    <div class="tasks-header registro-toggle" id="registro-toggle" role="button" tabindex="0" aria-expanded="false" onclick="toggleRegistro()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleRegistro()}" title="Clic para abrir o cerrar el registro del día">
+      <div style="min-width:0;">
         <div class="section-label">REGISTRO DEL DÍA</div>
         <div class="task-count" id="task-count">0 tareas registradas</div>
+        <div class="registro-last" id="registro-last"></div>
+      </div>
+      <div class="registro-right">
+        <span class="registro-chip" id="registro-chip">0</span>
+        <span class="registro-arrow" id="registro-arrow">▸</span>
       </div>
     </div>
+    <div id="registro-body" class="registro-body" style="display:none;">
     <div class="tasks-list" id="tasks-list">
       <div class="empty-state"><div class="icon">⏱</div>Aún no hay tareas registradas hoy</div>
     </div>
@@ -832,6 +997,7 @@
       <div class="summary-item"><div class="summary-label">Ajustes</div><div class="summary-value" id="ajuste-count" style="color:var(--purple)">0</div></div>
       <div class="summary-item"><div class="summary-label">Emplifi</div><div class="summary-value" id="emplifi-count" style="color:#3DBFB0">0</div></div>
     </div>
+    </div><!-- /registro-body -->
   </div>
 
   <!-- TAB CLIENTES -->
@@ -958,16 +1124,16 @@
         <div style="border:2px solid #E35376;border-radius:12px;overflow:hidden;">
           <div style="background:linear-gradient(135deg,#E35376,#c0392b);padding:10px 16px;display:flex;align-items:center;gap:8px;cursor:pointer;" onclick="toggleHelp('m5')">
             <span style="font-size:16px;">🔢</span>
-            <span style="font-family:'Syne',sans-serif;font-weight:700;color:#fff;font-size:13px;">5. Rondas de ajuste (exclusivo Novey)</span>
+            <span style="font-family:'Syne',sans-serif;font-weight:700;color:#fff;font-size:13px;">5. Número de ajuste (todos los clientes)</span>
             <span style="margin-left:auto;color:#fff;font-weight:700;" id="m5-arrow">▸</span>
           </div>
           <div id="m5" style="display:none;padding:14px 16px;background:#fff5f7;">
-            <p style="font-family:'DM Mono',monospace;font-size:11px;color:#444;line-height:1.8;margin-bottom:10px;">Novey incluye 3 rondas de ajuste por contrato. A partir de la 4ta, ese trabajo queda fuera de lo incluido.</p>
+            <p style="font-family:'DM Mono',monospace;font-size:11px;color:#444;line-height:1.8;margin-bottom:10px;">Todos los ajustes llevan su número exacto (1, 2, 3, 4, 5…). Novey incluye 3 rondas por contrato: a partir de la 4ª queda fuera de lo incluido.</p>
             <ul style="font-family:'DM Mono',monospace;font-size:11px;color:#444;line-height:2;padding-left:18px;">
-              <li>Aparece un panel de selección cuando el cliente es <strong>Novey</strong> y marcas <strong>"¿Es ajuste?"</strong> o <strong>"¿Ajuste Emplifi?"</strong> (cualquiera de los dos).</li>
-              <li>Eliges <strong>1ra, 2da, 3ra</strong> (incluidas) o <strong>4ta o más</strong> (fuera de contrato, se marca con ⚠️).</li>
-              <li>No te deja iniciar el timer sin elegir la ronda.</li>
-              <li>Queda registrado en el Sheet en la columna <strong>"N° Ajuste (Novey)"</strong> y como badge visible en la app.</li>
+              <li>Aparece un contador cuando marcas <strong>"¿Es ajuste?"</strong> o <strong>"¿Ajuste Emplifi?"</strong>, con <strong>cualquier cliente</strong>.</li>
+              <li>Usa <strong>−</strong> y <strong>+</strong> para poner el número exacto (empieza en 1). En Novey, del 4 en adelante se marca fuera de contrato con ⚠️.</li>
+              <li>Queda registrado en el Sheet en la columna <strong>"N° Ajuste"</strong> y como badge <strong>AJUSTE #n</strong> en la app.</li>
+              <li>La barra <strong>🔧 Ajustes hoy</strong> (junto al objetivo diario) muestra cuántas piezas de ajuste llevas en el día.</li>
             </ul>
           </div>
         </div>
@@ -1233,18 +1399,18 @@
         <div style="border:2px solid #E35376;border-radius:12px;overflow:hidden;">
           <div style="background:linear-gradient(135deg,#E35376,#c0392b);padding:10px 16px;display:flex;align-items:center;gap:8px;cursor:pointer;" onclick="toggleHelp('h9')">
             <span style="font-size:16px;">🔢</span>
-            <span style="font-family:'Syne',sans-serif;font-weight:700;color:#fff;font-size:13px;">¿Qué es la "ronda de ajuste" que pide para Novey?</span>
+            <span style="font-family:'Syne',sans-serif;font-weight:700;color:#fff;font-size:13px;">¿Qué es el "número de ajuste" que pide la app?</span>
             <span style="margin-left:auto;color:#fff;font-weight:700;" id="h9-arrow">▸</span>
           </div>
           <div id="h9" style="display:none;padding:14px 16px;background:#fff5f7;">
-            <p style="font-family:'DM Mono',monospace;font-size:11px;color:#444;line-height:1.8;margin-bottom:10px;"><strong>Novey incluye 3 rondas de ajuste por contrato.</strong> A partir de la 4ta ronda, ese trabajo ya está fuera de lo incluido — por eso necesitamos llevar el conteo exacto de cada pieza.</p>
-            <p style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:#750a8b;margin-bottom:6px;">¿Cuándo aparece el selector?</p>
+            <p style="font-family:'DM Mono',monospace;font-size:11px;color:#444;line-height:1.8;margin-bottom:10px;"><strong>Llevamos el conteo exacto de ajustes de cada pieza, en todos los clientes.</strong> En Novey además importa porque el contrato incluye 3 rondas: a partir de la 4ª ese trabajo ya está fuera de lo incluido.</p>
+            <p style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:#750a8b;margin-bottom:6px;">¿Cuándo aparece el contador?</p>
             <ul style="font-family:'DM Mono',monospace;font-size:11px;color:#444;line-height:2;padding-left:18px;">
-              <li>Solo cuando el <strong>cliente es Novey</strong>.</li>
-              <li>Y solo si marcas <strong>"¿Es ajuste?"</strong> o <strong>"¿Ajuste Emplifi?"</strong> — cualquiera de los dos lo activa.</li>
-              <li>Elige <strong>1ra, 2da, 3ra</strong> (incluidas en contrato) o <strong>4ta o más</strong> (fuera de contrato, se marca con ⚠️).</li>
+              <li>Con <strong>cualquier cliente</strong>.</li>
+              <li>Cuando marcas <strong>"¿Es ajuste?"</strong> o <strong>"¿Ajuste Emplifi?"</strong> — cualquiera de los dos lo activa.</li>
+              <li>Pon el número con <strong>−</strong> y <strong>+</strong>. En Novey, del 4 en adelante se marca fuera de contrato con ⚠️.</li>
             </ul>
-            <p style="font-family:'DM Mono',monospace;font-size:11px;color:#9B27AF;margin-top:10px;">Si no sabes qué ronda es, revisa el historial de esa pieza en el Sheet — cada ajuste anterior queda registrado en la columna <strong>"N° Ajuste (Novey)"</strong>.</p>
+            <p style="font-family:'DM Mono',monospace;font-size:11px;color:#9B27AF;margin-top:10px;">Si no sabes qué número es, revisa el historial de esa pieza en el Sheet — cada ajuste anterior queda registrado en la columna <strong>"N° Ajuste"</strong>.</p>
           </div>
         </div>
 
@@ -1467,39 +1633,49 @@ checkLunch(); // check immediately on load
 // colors disponibles: #E35376 (rosa), #3DBFB0 (teal), #F5C842 (amarillo), #9B27AF (morado), #F57C20 (naranja)
 
 const NOVEDADES_CONFIG = {
-  id: 'nov-sep-2026-v6',
-  title: '🎉 Novedades de Septiembre',
-  date: 'Septiembre 2026 · v3.0.0',
+  id: 'nov-dic-2026-v1',
+  title: '🎄 Novedades de Diciembre',
+  date: 'Diciembre 2026 · v3.1.0',
   items: [
     {
-      icon: '🏠', color: '#F57C20',
-      title: 'Objetivo diario: cuenta por pieza, no por tarea',
-      desc: 'Cada pieza de arte nuevo suma 1 hacia tu meta del día (si una tarea tiene 3 piezas, suman 3), sin importar el cliente — excepto Carrusel, que siempre cuenta como 1 sola pieza sin importar los slides. Los ajustes (incluyendo "¿Ajuste Emplifi?") y las tareas "No Diseño" nunca suman. El contador aparte "Novey nuevos hoy" muestra cuántas de esas piezas son de Novey, sin mezclar con ajustes ni otras cuentas. Los resúmenes del día (personal y equipo) también cuentan "Artes nuevos" y "Ajustes" en piezas, igual que "Piezas totales".'
+      icon: '☑️', color: '#2da898',
+      title: 'Nuevo: Checklist del día (opcional)',
+      desc: 'Arma tu estatus de la mañana como lista, o pégala completa con el botón "📋 Pega tu checklist" (una tarea por línea, ej. "Novey - arte grilla carrusel": reconoce cliente, tipo y categoría; el ? te explica cómo). Lo pendiente queda guardado en tu navegador y aparece al otro día marcado como "pendiente de ayer". Al marcar una tarea con el check, se carga sola en "Nueva tarea" y solo te queda darle Iniciar timer. Cuando la completas se tacha sola, y lo que quede pendiente pasa al día siguiente. Es solo una ayuda: si no la usas, todo funciona igual que antes.'
     },
     {
-      icon: '📝', color: '#750a8b',
-      title: 'Nuevo: Resumen del día',
-      desc: 'Dos botones nuevos en la franja de "Productividad": "Mi resumen del día" (tu propio reporte) y "Resumen de equipo" (el de todos). Arman un texto listo para copiar y pegar, igual al formato que se le manda a Danu, y lo guardan también en una pestaña del Sheet. Se puede volver a generar con el botón "🔄 Actualizar" dentro del resumen.'
+      icon: '🔢', color: '#E35376',
+      title: 'Ajustes: ahora con número exacto, en todos los clientes',
+      desc: 'Al marcar "Es un ajuste" aparece un contador con − y + para poner el número exacto (1, 2, 3, 4, 5…) con cualquier cliente. Se acabó el "4ta o más". En Novey, del 4 en adelante se sigue marcando fuera de contrato con ⚠️. Queda en el Sheet y como etiqueta AJUSTE #n en cada tarea.'
     },
     {
-      icon: '⏱️', color: '#3DBFB0',
-      title: 'El timer ya no se pierde si algo falla',
-      desc: 'Si el navegador se cierra de golpe o hay un apagón mientras tienes una tarea corriendo, el tiempo sigue contando cuando vuelves a abrir la app — ya no hay que empezar de cero.'
+      icon: '🔧', color: '#F57C20',
+      title: 'Nueva barra: Ajustes hoy',
+      desc: 'Junto al Objetivo diario hay una barra que muestra cuántas piezas de ajuste llevas en el día, y cuántas son de Novey. Es solo para ver el volumen: no es una meta y no resta ni suma al objetivo de artes.'
     },
     {
-      icon: '🔄', color: '#2da898',
-      title: 'Recordatorio de Revisión Emplifi — 3 veces al día',
-      desc: 'Ahora te avisa en pantalla a las 8:00am, 11:30am y 2:00pm si todavía no has hecho la revisión de ese horario, con un botón para iniciarla ahí mismo.'
+      icon: '🗂️', color: '#9B27AF',
+      title: 'Registro del día desplegable',
+      desc: 'Las tareas terminadas ya no se acumulan debajo del formulario. Ahora viven en una sección que se abre y se cierra con un clic: cerrada muestra cuántas llevas y la última tarea; abierta, la lista se desliza dentro de su propia ventana. Recuerda cómo la dejaste.'
     },
     {
-      icon: '📅', color: '#9B27AF',
-      title: 'Reunión / Meet ahora con asunto',
-      desc: 'Antes de iniciar el timer de una reunión puedes escribir de qué se trata (ej: "Novey", "Cliente X", "Interno") para identificarla mejor en el registro.'
+      icon: '🎨', color: '#3DBFB0',
+      title: 'Categorías con color + Material Impreso y Pauta',
+      desc: 'Cada categoría tiene su propio color para distinguirlas de un vistazo, y se ilumina en amarillo cuando pasas el mouse por encima. Además se agregaron dos categorías nuevas: Material Impreso y Pauta.'
     },
     {
-      icon: '🗂️', color: '#E35376',
-      title: 'Tareas No Diseño — ahora desplegable',
-      desc: 'La sección de Reunión/Meet, Revisión Emplifi y Revisión de Grillas se puede colapsar (toca el círculo con la flecha) para dejar más espacio libre arriba, sobre todo para ver el Objetivo diario sin hacer scroll.'
+      icon: '📦', color: '#750a8b',
+      title: 'Resúmenes: Entregables Novey y conteos más claros',
+      desc: 'Tu resumen ahora muestra "Entregables Novey: Tú vs. Equipo", y el reporte de equipo resalta los entregables Novey de cada diseñador. Regla: cada arte nuevo es 1 entregable (el carrusel cuenta como 1 solo) y los ajustes nunca cuentan como entregables. Además el reporte detalla "X artes nuevos + Y ajustes" en el total y ya no se desajusta por fechas con o sin cero ni por filas duplicadas.'
+    },
+    {
+      icon: '🔗', color: '#E35376',
+      title: 'Link de Notion obligatorio y máximo 3 tareas activas',
+      desc: 'Para completar una tarea de diseño hay que pegar el link de Notion donde se sube el arte, así quien revise lo abre con un toque desde el registro. Las tareas No Diseño no lo piden. Y si intentas abrir una cuarta tarea activa, la app te recuerda que termines las demás primero.'
+    },
+    {
+      icon: '🎄', color: '#d6293e',
+      title: 'Tema navideño',
+      desc: 'Luces, nieve suave, gorro en el logo y franja de bastón de caramelo hasta el 6 de enero. Si te distrae, se apaga con el botón 🎄 junto al modo claro/oscuro y la app recuerda tu elección. ¡Felices fiestas, equipo!'
     },
   ]
 };
@@ -1676,6 +1852,7 @@ const DEF_TYPES   = [
 
 // ── STATE ────────────────────────────────────────────────────────
 let tasks = [], selClient = '', selTypes = [], selDesigner = '', selQty = 1, selCategory = '';
+let selChecklistId = null; // ítem del checklist que originó el formulario actual (declarado arriba: selectDesigner() corre al cargar)
 let clients = [...DEF_CLIENTS];
 let lastResumenType = null; // 'personal' | 'team' — para el botón de refrescar del modal de resumen
 let types   = [...DEF_TYPES];
@@ -1890,7 +2067,7 @@ async function ensureMonthSheet() {
   );
 
   // Add headers to new tab (usa el mismo método robusto que el resto de la app)
-  await sheetsAppend([['Fecha','Diseñador','Tarea','Cliente','Categoría','Tipo','Cant. Piezas','Ajuste','N° Ajuste (Novey)','Emplifi','Inicio','Fin','Duración (min)','SLA Ref (min)','% SLA','Semáforo','Link Notion']]);
+  await sheetsAppend([['Fecha','Diseñador','Tarea','Cliente','Categoría','Tipo','Cant. Piezas','Ajuste','N° Ajuste','Emplifi','Inicio','Fin','Duración (min)','SLA Ref (min)','% SLA','Semáforo','Link Notion']]);
 
   showToast(`📅 Nueva pestaña creada: ${sheetName}`, 'success');
 }
@@ -2092,7 +2269,7 @@ async function ensureSheetHeaders() {
     const rows = data.values || [];
     const headersExist = rows.some(r => r && r.includes('Diseñador'));
     if (!headersExist) {
-      await sheetsAppend([['Fecha','Diseñador','Tarea','Cliente','Categoría','Tipo','Cant. Piezas','Ajuste','N° Ajuste (Novey)','Emplifi','Inicio','Fin','Duración (min)','SLA Ref (min)','% SLA','Semáforo','Link Notion']]);
+      await sheetsAppend([['Fecha','Diseñador','Tarea','Cliente','Categoría','Tipo','Cant. Piezas','Ajuste','N° Ajuste','Emplifi','Inicio','Fin','Duración (min)','SLA Ref (min)','% SLA','Semáforo','Link Notion']]);
     }
     // NOTE: Day separator is inserted on first task completion, not on app open
 
@@ -2198,7 +2375,7 @@ async function ensureDaySeparator() {
     await sheetsAppend([
       ['','','','','','','','','','','','','','','','',''],
       [todayLabel,'','','','','','','','','','','','','','','',''],
-      ['Fecha','Diseñador','Tarea','Cliente','Categoría','Tipo','Cant. Piezas','Ajuste','N° Ajuste (Novey)','Emplifi','Inicio','Fin','Duración (min)','SLA Ref (min)','% SLA','Semáforo','Link Notion']
+      ['Fecha','Diseñador','Tarea','Cliente','Categoría','Tipo','Cant. Piezas','Ajuste','N° Ajuste','Emplifi','Inicio','Fin','Duración (min)','SLA Ref (min)','% SLA','Semáforo','Link Notion']
     ]);
 
     // Apply rosa #E35376 color to the separator row
@@ -2266,7 +2443,9 @@ async function syncTaskToSheet(task) {
     const pct    = slaRef ? Math.round((durMin / slaRef) * 100) : null;
     const semaforo = pct === null ? '—' : pct <= 100 ? '🟢 OK' : pct <= 150 ? '🟡 Lento' : '🔴 Excedido';
     const ajusteRoundLabel = task.ajusteRound
-      ? (task.ajusteRound >= 4 ? `${task.ajusteRound}ª ⚠️ Fuera contrato` : `${task.ajusteRound}ª (incluida)`)
+      ? (task.client === 'Novey'
+          ? (task.ajusteRound > AJUSTES_INCLUIDOS_NOVEY ? `${task.ajusteRound}ª ⚠️ Fuera contrato` : `${task.ajusteRound}ª (incluida)`)
+          : `${task.ajusteRound}ª`)
       : '—';
 
     await sheetsAppend([[
@@ -2401,6 +2580,8 @@ function selectDesigner(name) {
   document.querySelectorAll('.designer-pill').forEach(p=>p.classList.toggle('active', p.textContent===name));
   try { localStorage.setItem('sla_designer', name); } catch(e){}
   if (typeof updateEmplifiButtonUI === 'function') updateEmplifiButtonUI();
+  selChecklistId = null;
+  if (typeof renderChecklist === 'function') renderChecklist();
 }
 
 // ── QUANTITY ─────────────────────────────────────────────────────
@@ -2475,40 +2656,47 @@ function onAjusteChange() {
   updateNoveyAjusteRoundVisibility();
 }
 
-// ── RONDA DE AJUSTE NOVEY ──────────────────────────────────────────
+// ── NÚMERO DE AJUSTE (todos los clientes) ───────────────────────────
+// Contador exacto (1, 2, 3, 4, 5…) en vez de las opciones fijas. Solo Novey
+// tiene contrato de 3 rondas incluidas: a partir de la 4ª se marca fuera de
+// contrato (⚠️). Para los demás clientes el número es informativo.
 let selAjusteRound = null;
+const AJUSTES_INCLUIDOS_NOVEY = 3;
 
 function updateNoveyAjusteRoundVisibility() {
   const isAjuste = document.getElementById('is-ajuste').checked;
   const isEmplifi = document.getElementById('is-emplifi').checked;
-  const show = (isAjuste || isEmplifi) && selClient === 'Novey';
+  const show = isAjuste || isEmplifi;
   const el = document.getElementById('novey-ajuste-round');
   if (!el) return;
   el.style.display = show ? 'block' : 'none';
-  if (!show) {
-    selAjusteRound = null;
-    document.querySelectorAll('.ajuste-round-btn').forEach(b => b.classList.remove('active'));
-    const note = document.getElementById('ajuste-round-note');
-    if (note) note.style.display = 'none';
-  }
+  if (!show) { selAjusteRound = null; return; }
+  setAjusteRound(selAjusteRound || 1);
 }
 
-function selectAjusteRound(n) {
-  selAjusteRound = n;
-  document.querySelectorAll('.ajuste-round-btn').forEach(b =>
-    b.classList.toggle('active', parseInt(b.getAttribute('data-round')) === n)
-  );
+function setAjusteRound(n) {
+  selAjusteRound = Math.max(1, Math.min(99, parseInt(n, 10) || 1));
+  const disp = document.getElementById('ajuste-round-display');
+  if (disp) disp.textContent = selAjusteRound;
+  const hint = document.getElementById('ajuste-round-hint');
+  if (hint) hint.textContent = selAjusteRound;
+  const esNovey = selClient === 'Novey';
+  const fuera = esNovey && selAjusteRound > AJUSTES_INCLUIDOS_NOVEY;
+  if (disp) disp.classList.toggle('fuera-contrato', fuera);
   const note = document.getElementById('ajuste-round-note');
   if (!note) return;
-  note.style.display = 'block';
-  if (n >= 4) {
-    note.style.color = '#c0392b';
-    note.textContent = '⚠️ Esta ronda ya está FUERA de las 3 incluidas por contrato.';
+  if (esNovey) {
+    note.style.display = 'block';
+    note.style.color = fuera ? '#c0392b' : '#2da898';
+    note.textContent = fuera
+      ? '⚠️ Este ajuste ya está FUERA de las 3 rondas incluidas por contrato (Novey).'
+      : `✓ Ajuste ${selAjusteRound} de ${AJUSTES_INCLUIDOS_NOVEY} incluidos en contrato (Novey).`;
   } else {
-    note.style.color = '#2da898';
-    note.textContent = `✓ Ronda ${n} de 3 incluidas en contrato.`;
+    note.style.display = 'none';
   }
 }
+// Compatibilidad con código/pruebas anteriores que llamaban selectAjusteRound(n)
+function selectAjusteRound(n) { setAjusteRound(n); }
 
 document.getElementById('is-emplifi').addEventListener('change', function() {
   updateNoveyAjusteRoundVisibility();
@@ -2533,7 +2721,7 @@ function renderActiveTimers() {
           <div class="timer-meta">
             ${esc(at.task.designer)} · ${esc(at.task.client)} · ${esc(at.task.type)}${at.task.qty>1?' · '+at.task.qty+' pzs':''}
             ${at.task.isAjuste?'<span class="badge-ajuste">AJUSTE</span>':''}
-            ${at.task.ajusteRound?`<span class="badge-ajuste-round${at.task.ajusteRound>=4?' fuera-contrato':''}">${at.task.ajusteRound}ª RONDA${at.task.ajusteRound>=4?' ⚠️':''}</span>`:''}
+            ${at.task.ajusteRound?`<span class="badge-ajuste-round${(at.task.client==='Novey'&&at.task.ajusteRound>3)?' fuera-contrato':''}">AJUSTE #${at.task.ajusteRound}${(at.task.client==='Novey'&&at.task.ajusteRound>3)?' ⚠️':''}</span>`:''}
           </div>
         </div>
         <div style="text-align:right">
@@ -2564,6 +2752,300 @@ function renderActiveTimers() {
   });
 }
 
+// ── CHECKLIST DEL DÍA (opcional) ───────────────────────────────────
+// Lista personal (por diseñador, en este navegador) con el estatus de la
+// mañana. Marcar una tarea PRECARGA "Nueva tarea" (nombre, cliente, categoría,
+// tipo); al completarla en el tracker se tacha sola. Lo pendiente pasa al día
+// siguiente; lo ya hecho se limpia. No es obligatoria ni toca el Sheet.
+const CL_KEY = 'sla_checklist_v1';
+const clToday = () => new Date().toLocaleDateString('es-PA');
+function clLoad() { try { return JSON.parse(localStorage.getItem(CL_KEY) || '{}') || {}; } catch (e) { return {}; } }
+function clSave(all) { try { localStorage.setItem(CL_KEY, JSON.stringify(all)); } catch (e) {} }
+function clItems(designer) {
+  const all = clLoad();
+  const list = (all[designer] || []).filter(it => !it.done || it.doneDate === clToday()); // lo hecho de días anteriores se limpia
+  return list;
+}
+function clUpdate(designer, fn) {
+  const all = clLoad();
+  all[designer] = clItems(designer);
+  fn(all[designer]);
+  clSave(all);
+}
+function checklistIsOpen() { try { return localStorage.getItem('sla_checklist_open') === '1'; } catch (e) { return false; } }
+function applyChecklistState(open) {
+  document.getElementById('checklist-body').style.display = open ? 'block' : 'none';
+  document.getElementById('checklist-card').classList.toggle('open', open);
+  document.getElementById('checklist-head').setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function toggleChecklist() {
+  const open = document.getElementById('checklist-body').style.display === 'none';
+  try { localStorage.setItem('sla_checklist_open', open ? '1' : '0'); } catch (e) {}
+  applyChecklistState(open);
+  if (open) renderChecklist();
+}
+function fillChecklistSelects() {
+  const cl = document.getElementById('cl-client'), ca = document.getElementById('cl-category'), ty = document.getElementById('cl-type');
+  if (!cl) return;
+  const NO_DESIGN = ['Reunión / Meet', 'Reunión', 'Meet', 'Revisión Emplifi', 'Revisión de Grillas', 'Revisión de Grilla con Answer The Public'];
+  const cats = [...document.querySelectorAll('.cat-pill')].map(e => e.getAttribute('data-val'));
+  const opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
+  const keep = [cl.value, ca.value, ty.value];
+  cl.innerHTML = opt('', 'Cliente…') + clients.map(c => opt(c, c)).join('');
+  ca.innerHTML = opt('', 'Categoría…') + cats.map(c => opt(c, c)).join('');
+  ty.innerHTML = opt('', 'Tipo…') + types.filter(t => !NO_DESIGN.includes(t)).map(t => opt(t, t)).join('');
+  cl.value = keep[0] || ''; ca.value = keep[1] || ''; ty.value = keep[2] || '';
+}
+function addChecklistItem() {
+  if (!selDesigner) { showToast('👤 Primero elige tu nombre', 'warning'); return; }
+  const inp = document.getElementById('cl-name');
+  const name = inp.value.trim();
+  if (!name) { showToast('✍️ Escribe la tarea que quieres agregar', 'warning'); inp.focus(); return; }
+  const item = { id: 'c' + Date.now() + Math.floor(Math.random() * 1000), name,
+    client: document.getElementById('cl-client').value, category: document.getElementById('cl-category').value,
+    type: document.getElementById('cl-type').value, created: clToday(), loaded: false, done: false };
+  clUpdate(selDesigner, list => list.push(item));
+  inp.value = '';
+  ['cl-client', 'cl-category', 'cl-type'].forEach(id => { document.getElementById(id).value = ''; });
+  renderChecklist();
+  inp.focus();
+}
+function deleteChecklistItem(id) {
+  clUpdate(selDesigner, list => { const i = list.findIndex(x => x.id === id); if (i >= 0) list.splice(i, 1); });
+  if (selChecklistId === id) selChecklistId = null;
+  renderChecklist();
+}
+// Llena el formulario de Nueva tarea con los datos de un ítem.
+function applyFormPreset(p) {
+  document.getElementById('task-name').value = p.name || '';
+  if (p.client && clients.includes(p.client)) { selClient = p.client; }
+  else if (p.client === '') { /* sin cliente en el ítem: se deja lo que haya */ }
+  renderClientPills();
+  document.getElementById('drop-client-val').textContent = selClient || 'Seleccionar...';
+  document.getElementById('sel-client-display').textContent = selClient || '— Cliente';
+  if (p.category) {
+    selCategory = p.category;
+    document.querySelectorAll('.cat-pill').forEach(e => e.classList.toggle('active', e.getAttribute('data-val') === selCategory));
+    document.getElementById('drop-category-val').textContent = selCategory;
+  }
+  if (p.type && types.includes(p.type)) {
+    selTypes = [p.type];
+    renderTypePillsDrop();
+    document.getElementById('drop-type-val').textContent = p.type;
+    document.getElementById('sel-type-display').textContent = p.type;
+  }
+  if (p.ajuste) { const ck = document.getElementById('is-ajuste'); if (!ck.checked) { ck.checked = true; onAjusteChange(); } }
+  updateNoveyAjusteRoundVisibility();
+  document.querySelectorAll('.drop-block').forEach(b => b.classList.remove('open'));
+}
+function toggleChecklistItem(id, checked) {
+  let picked = null;
+  clUpdate(selDesigner, list => {
+    const it = list.find(x => x.id === id); if (!it || it.done) return;
+    it.loaded = checked; if (checked) picked = it;
+  });
+  if (checked && picked) {
+    // Solo un ítem precargado a la vez: los demás vuelven a "pendiente".
+    clUpdate(selDesigner, list => list.forEach(x => { if (x.id !== id && x.loaded && !x.done) x.loaded = false; }));
+    selChecklistId = id;
+    applyFormPreset(picked);
+    const form = document.querySelector('.task-form');
+    if (form) { form.scrollIntoView({ behavior: 'smooth', block: 'center' }); form.classList.remove('form-flash'); void form.offsetWidth; form.classList.add('form-flash'); }
+    showToast(`✅ "${picked.name}" lista en Nueva tarea — dale Iniciar timer`, 'success');
+  } else if (selChecklistId === id) {
+    selChecklistId = null;
+  }
+  renderChecklist();
+}
+function markChecklistDone(designer, id) {
+  if (!id || !designer) return;
+  clUpdate(designer, list => { const it = list.find(x => x.id === id); if (it) { it.done = true; it.loaded = false; it.doneDate = clToday(); } });
+  if (selChecklistId === id) selChecklistId = null;
+  renderChecklist();
+}
+function renderChecklist() {
+  const box = document.getElementById('checklist-items'), chip = document.getElementById('checklist-chip');
+  if (!box) return;
+  fillChecklistSelects();
+  if (!selDesigner) { box.innerHTML = '<div class="checklist-empty">👤 Elige tu nombre arriba para ver o armar tu checklist.</div>'; chip.textContent = '0/0'; return; }
+  const list = clItems(selDesigner);
+  const done = list.filter(x => x.done).length;
+  chip.textContent = `${done}/${list.length}`;
+  document.getElementById('checklist-sub').textContent = list.length
+    ? (done === list.length ? '🎉 ¡Checklist del día completo!' : (() => { const pend = list.length - done, viejos = list.filter(x => !x.done && x.created && x.created !== clToday()).length; return `${pend} pendiente${pend !== 1 ? 's' : ''}${viejos ? ` (${viejos} de días anteriores)` : ''} · marca una para cargarla en Nueva tarea`; })())
+    : 'Tu estatus de la mañana: marca una tarea y se carga lista en Nueva tarea';
+  if (!list.length) { box.innerHTML = '<div class="checklist-empty">Aún no hay tareas. Agrega las de tu estatus de hoy 👆</div>'; return; }
+  box.innerHTML = list.map(it => {
+    const tags = [it.client, it.category, it.type].filter(Boolean).map(esc).join(' · ');
+    const enCurso = activeTasks.some(a => a.task && a.task.checklistId === it.id);
+    const viejo = !it.done && it.created && it.created !== clToday();
+    const state = it.done ? '✔ hecha' : (enCurso ? '⏱ en curso' : (it.loaded ? 'en Nueva tarea' : ''));
+    return `<div class="cl-item${it.done ? ' done' : ''}${it.loaded ? ' loaded' : ''}">
+      <input type="checkbox" ${it.done || it.loaded ? 'checked' : ''} ${it.done ? 'disabled' : ''} data-cl="${esc(it.id)}" aria-label="Marcar ${esc(it.name)}">
+      <div class="cl-main"><div class="cl-name">${esc(it.name)}${viejo ? '<span class="cl-old">↪ pendiente de ' + esc(it.created.split('/').slice(0,2).join('/')) + '</span>' : ''}</div>${tags ? `<div class="cl-tags">${tags}</div>` : ''}</div>
+      ${state ? `<span class="cl-state">${state}</span>` : ''}
+      <button type="button" class="cl-del" data-cl-del="${esc(it.id)}" title="Quitar del checklist" aria-label="Quitar">✕</button>
+    </div>`;
+  }).join('');
+  box.querySelectorAll('input[data-cl]').forEach(c => c.addEventListener('change', () => toggleChecklistItem(c.getAttribute('data-cl'), c.checked)));
+  box.querySelectorAll('[data-cl-del]').forEach(b => b.addEventListener('click', () => deleteChecklistItem(b.getAttribute('data-cl-del'))));
+}
+
+
+// ── PEGAR CHECKLIST ─────────────────────────────────────────────────
+// Una tarea por línea, "Cliente - lo que harás". Se reconoce: el cliente (de
+// tu lista de clientes), el tipo de arte, la categoría y si es un ajuste.
+const clNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+function clLev(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return 2;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+const CL_TYPE_RULES = [
+  [/animacion.*\bia\b|\bia\b.*animacion/, 'Animación IA'],
+  [/animacion.*bumper/, 'Animación - Bumper'],
+  [/animacion/, 'Animación - Contenido Social Media'],
+  [/portada( de)? reels?/, 'Portada de Reel'],
+  [/reels?.*entrevista|entrevista.*reels?/, 'Reel Entrevista'],
+  [/\bcarrusel(es)?\b|\bcarousel\b/, 'Carrusel'],
+  [/\bhistorias?\b|\bstor(y|ies)\b/, 'Historia'],
+  [/\breels?\b/, 'Reel Orgánico'],
+  [/\bstickers?\b/, 'Sticker'],
+  [/\bvallas?\b/, 'Valla Digital'],
+  [/\bweb\b|\blanding\b|\bpagina\b/, 'Web'],
+  [/bumper/, 'Bumper para TV'],
+  [/\bcuna\b|\bcunas\b/, 'Cuña Radial'],
+  [/keyvisual|key visual|\bkv\b/, 'Keyvisual'],
+  [/tiktok/, 'Video TikTok'],
+  [/multiformato/, 'Multiformatos'],
+  [/adaptacion/, 'Adaptación'],
+  [/flyer|volante|afiche|brochure|tarjeta|impres[oa]|rotulo|troquel/, 'Material Impreso'],
+  [/\b(arte|artes|post|posts|publicacion|publicaciones|pieza|piezas|estatico|estaticos|banner|banners|imagen|grafica)\b/, 'Estático']
+];
+const CL_SOCIAL_TYPES = ['Carrusel', 'Historia', 'Reel Orgánico', 'Reel Entrevista', 'Portada de Reel', 'Sticker', 'Estático'];
+function clMatchClient(line) {
+  const n = clNorm(line);
+  const list = clients.map(c => ({ c, n: clNorm(c) })).sort((a, b) => b.n.length - a.n.length);
+  // 1) la línea empieza con el nombre del cliente
+  for (const { c, n: cn } of list) {
+    if (n.startsWith(cn) && !/[a-z0-9]/.test(n.charAt(cn.length) || ' ')) return { client: c, rest: line.slice(cn.length) };
+  }
+  // 2) lo que va antes del primer separador se parece a un cliente (error de tipeo, sin espacios…)
+  const m = line.match(/^(.{2,30}?)\s*[-–—|:>]\s*(.*)$/);
+  if (m) {
+    const head = clNorm(m[1]).replace(/\s+/g, '');
+    for (const { c, n: cn } of list) {
+      const k = cn.replace(/\s+/g, '');
+      if (head === k || (k.length >= 5 && clLev(head, k) <= 1)) return { client: c, rest: m[2] };
+    }
+    return { client: '', rest: m[2], unknownHead: m[1].trim() };
+  }
+  // 3) el cliente aparece como palabra en cualquier parte
+  for (const { c, n: cn } of list) {
+    if (new RegExp('(^|[^a-z0-9])' + cn.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z0-9]|$)').test(n)) return { client: c, rest: line };
+  }
+  return { client: '', rest: line };
+}
+function parseChecklistText(text) {
+  const out = [];
+  String(text || '').split(/\r?\n/).forEach(rawLine => {
+    let line = rawLine.replace(/^\s*(?:(?:[-*•·▪◦►✔✅☑☐⬜✓]|\[\s*[xX ]?\s*\]|\(\s*[xX ]?\s*\)|\d{1,2}[.)])\s*)+/, '').trim();
+    if (line.length < 3) return;
+    if (/:\s*$/.test(line)) return; // encabezados tipo "Tareas de hoy:"
+    const mc = clMatchClient(line);
+    let rest = mc.rest.replace(/^[\s\-–—|:>.,)]+/, '').trim();
+    const rn = clNorm(rest || line);
+    const t = { raw: line, client: mc.client, unknownHead: mc.unknownHead || '', name: (mc.unknownHead ? line : (rest || line)).slice(0, 90), category: '', type: '', ajuste: false, catInferred: false };
+    // ajuste
+    if (/\bajustes?\b|\bcorreccion(es)?\b|\bcambios?\b|\bretoques?\b/.test(rn)) t.ajuste = true;
+    // tipo: primero un nombre de tipo exacto de tu lista, luego palabras clave
+    const exact = types.filter(x => !/^ajuste$/i.test(x) && !/^reuni/i.test(x) && !/^revisi/i.test(x))
+      .map(x => ({ x, n: clNorm(x) })).sort((a, b) => b.n.length - a.n.length)
+      .find(o => new RegExp('(^|[^a-z0-9])' + o.n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z0-9]|$)').test(rn));
+    if (exact) t.type = exact.x;
+    else for (const [re, ty] of CL_TYPE_RULES) { if (re.test(rn) && types.includes(ty)) { t.type = ty; break; } }
+    if (t.ajuste && !t.type) {
+      t.type = /ortograf/.test(rn) && types.includes('Ajuste Ortográfico') ? 'Ajuste Ortográfico'
+             : /visual|diseno|color|logo/.test(rn) && types.includes('Ajuste Visual') ? 'Ajuste Visual'
+             : (types.includes('Ajuste') ? 'Ajuste' : '');
+    }
+    if (/^ajuste/i.test(t.type)) t.ajuste = true;
+    // categoría: palabra explícita primero; si no, se deduce del tipo
+    const cats = [...document.querySelectorAll('.cat-pill')].map(e => e.getAttribute('data-val'));
+    const pick = v => cats.includes(v) ? v : '';
+    if (/\bgrillas?\b/.test(rn)) t.category = pick('Grilla de Contenido');
+    else if (/\bpautas?\b|\bads\b|anuncios?/.test(rn)) t.category = pick('Pauta');
+    else if (t.type === 'Material Impreso' || /impres/.test(rn)) t.category = pick('Material Impreso');
+    else if (/\bproyectos?\b/.test(rn)) t.category = pick('Proyecto');
+    else if (/\bredes\b|\brrss\b|\brs\b|instagram|facebook|\big\b/.test(rn)) t.category = pick('Redes Sociales');
+    else if (/diseno grafico|\bdg\b/.test(rn)) t.category = pick('Diseño Gráfico General');
+    else if (CL_SOCIAL_TYPES.includes(t.type)) { t.category = pick('Redes Sociales'); t.catInferred = !!t.category; }
+    out.push(t);
+  });
+  return out;
+}
+function clHelpHTML() {
+  return `<b>¿Cómo pego mi checklist?</b> Una tarea por línea, así:<br>
+  <span class="cl-ex"><code>Cliente - lo que vas a hacer</code></span>
+  <span class="cl-ex"><code>Cerro Punta - carrusel Día del Padre</code></span>
+  <span class="cl-ex"><code>Novey - arte grilla carrusel Black Week</code></span>
+  <span class="cl-ex"><code>Novey - ajuste historia promo</code></span>
+  <span class="cl-ex"><code>Delta - flyer menú</code></span>
+  Reconozco: el <b>cliente</b> (de tu lista), el <b>tipo</b> (carrusel, historia, reel, arte/post, flyer…), la <b>categoría</b> (grilla, redes, pauta, proyecto, impreso) y si es un <b>ajuste</b>.
+  Sirven viñetas, números, ✅ y [ ] al inicio. Lo que no reconozca queda sin marcar y lo eliges al cargarlo. Abajo ves cómo lo entendí antes de agregar.`;
+}
+function toggleClHelp() {
+  const box = document.getElementById('cl-help'), btn = document.getElementById('cl-help-btn');
+  if (!box.innerHTML) box.innerHTML = clHelpHTML();
+  const open = !box.classList.contains('open');
+  box.classList.toggle('open', open); btn.classList.toggle('on', open);
+}
+function openClPaste() {
+  if (!selDesigner) { showToast('👤 Primero elige tu nombre', 'warning'); return; }
+  document.getElementById('cl-help-modal').innerHTML = clHelpHTML();
+  document.getElementById('cl-paste-text').value = '';
+  renderClPastePreview();
+  document.getElementById('cl-paste-overlay').style.display = 'flex';
+  setTimeout(() => document.getElementById('cl-paste-text').focus(), 50);
+}
+function closeClPaste() { document.getElementById('cl-paste-overlay').style.display = 'none'; }
+function clIsDup(t, existing) { return existing.some(x => !x.done && clNorm(x.name) === clNorm(t.name) && (x.client || '') === (t.client || '')); }
+function renderClPastePreview() {
+  const items = parseChecklistText(document.getElementById('cl-paste-text').value);
+  const existing = selDesigner ? clItems(selDesigner) : [];
+  const box = document.getElementById('cl-paste-preview'), btn = document.getElementById('cl-paste-confirm');
+  let nNew = 0;
+  box.innerHTML = items.map(t => {
+    const dup = clIsDup(t, existing); if (!dup) nNew++;
+    const chip = (v, cls, miss, extra) => v ? `<span class="cl-chip ${cls}${extra || ''}">${esc(v)}</span>` : `<span class="cl-chip miss">${miss}</span>`;
+    return `<div class="cl-prev-row${dup ? ' dup' : ''}"><div style="flex:1;min-width:0;">
+      <div class="cl-prev-name">${esc(t.name)}${dup ? ' <span class="cl-old">ya está en tu lista</span>' : ''}</div>
+      ${chip(t.client, '', t.unknownHead ? '¿cliente «' + esc(t.unknownHead) + '»?' : 'sin cliente')}${chip(t.category, 'cat', 'sin categoría', t.catInferred ? ' inf' : '')}${chip(t.type, 'typ', 'sin tipo')}${t.ajuste ? '<span class="cl-chip aj">🔧 ajuste</span>' : ''}${t.catInferred ? '<span style="font-size:10px;color:#8a6d99;"> (categoría deducida del tipo)</span>' : ''}
+    </div></div>`;
+  }).join('') || '<div style="font-family:\'DM Mono\',monospace;font-size:11px;color:var(--muted);padding:6px 2px;">Pega o escribe tus tareas arriba y aquí ves cómo las entendí.</div>';
+  btn.textContent = nNew ? `＋ Agregar ${nNew} tarea${nNew !== 1 ? 's' : ''}` : '＋ Agregar';
+  btn.disabled = !nNew; btn.style.opacity = nNew ? '' : '.5';
+}
+function confirmClPaste() {
+  if (!selDesigner) return;
+  const items = parseChecklistText(document.getElementById('cl-paste-text').value);
+  let added = 0;
+  clUpdate(selDesigner, list => {
+    items.forEach(t => {
+      if (clIsDup(t, list)) return;
+      list.push({ id: 'c' + Date.now() + Math.floor(Math.random() * 100000) + added, name: t.name, client: t.client, category: t.category, type: t.type, ajuste: t.ajuste || undefined, created: clToday(), loaded: false, done: false });
+      added++;
+    });
+  });
+  closeClPaste();
+  if (!checklistIsOpen()) toggleChecklist();
+  renderChecklist();
+  showToast(added ? `📋 ${added} tarea${added !== 1 ? 's' : ''} agregada${added !== 1 ? 's' : ''} a tu checklist` : 'Esas tareas ya estaban en tu lista', added ? 'success' : 'warning');
+}
+
 // Tope de 3 tareas activas a la vez: al intentar una cuarta sale un aviso
 // bien visible (no solo el toast, que se pasa por alto).
 const MAX_ACTIVE_TASKS = 3;
@@ -2582,11 +3064,13 @@ function startTask() {
   if (!name)                 { showToast('✏️ Escribe el nombre de la tarea', 'warning'); hi('task-name'); return; }
   if (!selClient)            { showToast('🏢 Falta seleccionar el Cliente', 'warning'); hiBlock('drop-client'); return; }
   if (!selTypes.length)      { showToast('🎨 Falta seleccionar el Tipo de tarea', 'warning'); hiBlock('drop-type'); return; }
-  if ((isAjuste || isEmplifi) && selClient === 'Novey' && !selAjusteRound) { showToast('🔢 Indica qué ronda de ajuste es (Novey)', 'warning'); hiBlock('novey-ajuste-round'); return; }
+  if ((isAjuste || isEmplifi) && !selAjusteRound) { showToast('🔢 Indica qué número de ajuste es', 'warning'); hiBlock('novey-ajuste-round'); return; }
   if (maxActiveReached()) return;
 
   const id = Date.now();
-  const task = { name, designer:selDesigner, client:selClient||'—', type:selTypes.length?selTypes.join(', '):'—', qty:selQty, category:selCategory||'—', isAjuste, isEmplifi, ajusteRound:((isAjuste || isEmplifi) && selClient==='Novey')?selAjusteRound:null, startTime:new Date().toISOString() };
+  const task = { name, designer:selDesigner, client:selClient||'—', type:selTypes.length?selTypes.join(', '):'—', qty:selQty, category:selCategory||'—', isAjuste, isEmplifi, ajusteRound:(isAjuste || isEmplifi)?selAjusteRound:null, checklistId:selChecklistId||undefined, startTime:new Date().toISOString() };
+  selChecklistId = null;
+  setTimeout(() => { if (typeof renderChecklist === 'function') renderChecklist(); }, 0);
   activeTasks.push({ id, task, seconds:0, paused:false, startedAt:Date.now(), pausedSeconds:0 });
   saveActiveTasks();
   renderActiveTimers();
@@ -2596,6 +3080,7 @@ function startTask() {
   document.getElementById('ajuste-badge').style.display='none';
   document.getElementById('is-emplifi').checked=false;
   setQty(1);
+  selChecklistId=null;
   selCategory=''; selTypes=[]; selClient=''; selAjusteRound=null;
   document.querySelectorAll('.cat-pill,.type-pill').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.ajuste-round-btn').forEach(b=>b.classList.remove('active'));
@@ -2704,7 +3189,7 @@ function openManualEntry() {
   if (!selTypes.length) { showToast('🎨 Falta seleccionar el Tipo de tarea', 'warning'); hiBlock('drop-type'); return; }
   const isAjusteChecked = document.getElementById('is-ajuste').checked;
   const isEmplifiChecked = document.getElementById('is-emplifi').checked;
-  if ((isAjusteChecked || isEmplifiChecked) && selClient === 'Novey' && !selAjusteRound) { showToast('🔢 Indica qué ronda de ajuste es (Novey)', 'warning'); hiBlock('novey-ajuste-round'); return; }
+  if ((isAjusteChecked || isEmplifiChecked) && !selAjusteRound) { showToast('🔢 Indica qué número de ajuste es', 'warning'); hiBlock('novey-ajuste-round'); return; }
   if (maxActiveReached()) return;
 
   const now = new Date();
@@ -2818,7 +3303,8 @@ function confirmManualEntry() {
     // después (al confirmar el link), cuando el formulario ya se limpió.
     const mDesigner = selDesigner, mClient = selClient||'—', mType = selTypes.length?selTypes.join(', '):'—';
     const mQty = selQty, mCategory = selCategory||'—';
-    const mRound = ((isAjuste || isEmplifi) && selClient==='Novey')?selAjusteRound:null;
+    const mRound = (isAjuste || isEmplifi)?selAjusteRound:null;
+    const mChecklistId = selChecklistId || undefined;
     const buildManualTask = (notionLink) => ({
       id: Date.now(),
       name, designer: mDesigner, client: mClient,
@@ -2830,6 +3316,7 @@ function confirmManualEntry() {
       startTime: startDate.toISOString(),
       endTime: endDate.toISOString(),
       manual: true,
+      checklistId: mChecklistId,
       notionLink: notionLink || undefined
     });
 
@@ -2842,6 +3329,7 @@ function confirmManualEntry() {
       lsSaveTasks();
       renderTasks();
       syncTaskToSheet(task);
+      markChecklistDone(task.designer, task.checklistId);
       showToast(`✓ Tarea registrada manualmente (${mins} min)`);
     } else {
       requireNotionLink('manual', { build: buildManualTask }, name);
@@ -2854,7 +3342,7 @@ function confirmManualEntry() {
     if (elapsedSeconds < 0) { showToast('Revisa la hora de inicio', 'warning'); return; }
 
     const id = Date.now();
-    const taskData = { name, designer:selDesigner, client:selClient||'—', type:selTypes.length?selTypes.join(', '):'—', qty:selQty, category:selCategory||'—', isAjuste, isEmplifi, ajusteRound:((isAjuste || isEmplifi) && selClient==='Novey')?selAjusteRound:null, startTime:startDate.toISOString() };
+    const taskData = { name, designer:selDesigner, client:selClient||'—', type:selTypes.length?selTypes.join(', '):'—', qty:selQty, category:selCategory||'—', isAjuste, isEmplifi, ajusteRound:(isAjuste || isEmplifi)?selAjusteRound:null, checklistId:selChecklistId||undefined, startTime:startDate.toISOString() };
     activeTasks.push({ id, task: taskData, seconds: elapsedSeconds, paused:false, startedAt: startDate.getTime(), pausedSeconds: 0 });
     saveActiveTasks();
     renderActiveTimers();
@@ -2869,6 +3357,7 @@ function confirmManualEntry() {
   document.getElementById('ajuste-badge').style.display='none';
   document.getElementById('is-emplifi').checked=false;
   setQty(1);
+  selChecklistId=null;
   selCategory=''; selTypes=[]; selClient=''; selAjusteRound=null;
   document.querySelectorAll('.cat-pill,.type-pill').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.ajuste-round-btn').forEach(b=>b.classList.remove('active'));
@@ -2955,6 +3444,7 @@ function confirmCompleteWithLink() {
     lsSaveTasks();
     renderTasks();
     syncTaskToSheet(task);
+    markChecklistDone(task.designer, task.checklistId);
   }
 }
 
@@ -2979,6 +3469,7 @@ function finalizeActiveTask(id, link) {
   lsSaveTasks();
   renderTasks();
   syncTaskToSheet(task);
+  markChecklistDone(task.designer, task.checklistId);
   activeTasks.splice(idx, 1);
   saveActiveTasks();
   renderActiveTimers();
@@ -3019,13 +3510,31 @@ function joinConY(names) {
   return names.slice(0,-1).join(', ') + ' y ' + names[names.length-1];
 }
 
+// Fecha en forma canónica d/m/aaaa (sin ceros a la izquierda) para comparar
+// el día aunque el Sheet devuelva "05/12/2026" y la app genere "5/12/2026".
+const fechaCanon = v => { const m = String(v || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? `${+m[1]}/${+m[2]}/${m[3]}` : String(v || '').trim(); };
+// Filas de HOY listas para resumir: mismo día (tolerante al formato), nombres
+// sin espacios sobrantes y sin duplicados exactos (misma tarea escrita dos
+// veces por un guardado simultáneo: mismo diseñador, nombre, tipo, inicio y fin).
+function rowsDeHoy(monthRows) {
+  const hoy = fechaCanon(new Date().toLocaleDateString('es-PA'));
+  const vistos = new Set(), out = [];
+  (monthRows || []).forEach(r => {
+    if (!r || fechaCanon(r[0]) !== hoy) return;
+    const row = r.slice(); row[1] = String(row[1] || '').trim(); row[3] = String(row[3] || '').trim();
+    const key = [row[1], row[2], row[3], row[5], row[10], row[11]].join('|');
+    if (vistos.has(key)) return;
+    vistos.add(key); out.push(row);
+  });
+  return out;
+}
+
 // monthRows: todas las filas de tarea de la pestaña del mes actual, leídas
 // directo del Sheet (fuente de verdad — refleja cualquier corrección manual).
 function buildPersonalSummaryText(monthRows) {
   const name = selDesigner || 'Sin diseñador';
-  const todayDate = new Date().toLocaleDateString('es-PA');
-  const allTodayRows = (monthRows || []).filter(r => r[0] === todayDate);
-  const rows = allTodayRows.filter(r => r[1] === name);
+  const allTodayRows = rowsDeHoy(monthRows);
+  const rows = allTodayRows.filter(r => r[1] === name.trim());
   const fecha = capFirst(new Date().toLocaleDateString('es-PA', { weekday:'long', day:'numeric', month:'long' }));
 
   if (!rows.length) {
@@ -3051,8 +3560,7 @@ function buildPersonalSummaryText(monthRows) {
 }
 
 function buildTeamSummaryText(monthRows) {
-  const todayDate = new Date().toLocaleDateString('es-PA');
-  const todayRows = monthRows.filter(r => r[0] === todayDate);
+  const todayRows = rowsDeHoy(monthRows);
   const fecha = capFirst(new Date().toLocaleDateString('es-PA', { weekday:'long', day:'numeric', month:'long', year:'numeric' }));
 
   if (!todayRows.length) {
@@ -3107,7 +3615,8 @@ function buildTeamSummaryText(monthRows) {
 
   const totalPiezasHoy = piezasDe(todayRows);
   const numDesigners = Object.keys(byDesigner).length;
-  out += `\n💪 El equipo completó *${totalPiezasHoy} pieza${totalPiezasHoy!==1?'s':''}* hoy entre ${numDesigners} diseñador${numDesigners!==1?'es':''}.`;
+  const totalNuevosHoy = piezasDeQue(todayRows, isNew), totalAjustesHoy = piezasDeQue(todayRows, isAjuste);
+  out += `\n💪 El equipo completó *${totalPiezasHoy} pieza${totalPiezasHoy!==1?'s':''}* hoy (${totalNuevosHoy} arte${totalNuevosHoy!==1?'s':''} nuevo${totalNuevosHoy!==1?'s':''} + ${totalAjustesHoy} ajuste${totalAjustesHoy!==1?'s':''}) entre ${numDesigners} diseñador${numDesigners!==1?'es':''}.`;
   return out;
 }
 
@@ -3257,9 +3766,14 @@ function stopTask(id, completed) {
     requireNotionLink('active', { id }, at.task.name);
     return;
   }
+  // Cancelada: si venía del checklist, ese ítem vuelve a quedar pendiente.
+  if (at.task.checklistId) {
+    clUpdate(at.task.designer, list => { const it = list.find(x => x.id === at.task.checklistId); if (it) it.loaded = false; });
+  }
   activeTasks.splice(idx, 1);
   saveActiveTasks();
   renderActiveTimers();
+  if (typeof renderChecklist === 'function') renderChecklist();
 }
 
 function togglePause(id) {
@@ -3385,9 +3899,37 @@ async function loadActiveTasks() {
 }
 
 function deleteTask(id) { tasks=tasks.filter(t=>t.id!==id); lsSaveTasks(); renderTasks(); }
+// ── REGISTRO DEL DÍA contraíble ─────────────────────────────────────
+// Por defecto cerrado: las tareas terminadas ya no se apilan debajo del
+// formulario. Un clic abre la lista (que se desliza con scroll interno).
+function registroIsOpen() { try { return localStorage.getItem('sla_registro_open') === '1'; } catch (e) { return false; } }
+function applyRegistroState(open) {
+  const body = document.getElementById('registro-body'), tg = document.getElementById('registro-toggle');
+  if (!body || !tg) return;
+  body.style.display = open ? 'block' : 'none';
+  tg.classList.toggle('open', open);
+  tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function toggleRegistro() {
+  const open = document.getElementById('registro-body').style.display === 'none';
+  try { localStorage.setItem('sla_registro_open', open ? '1' : '0'); } catch (e) {}
+  applyRegistroState(open);
+}
+let _registroPrevCount = null;
+function updateRegistroHeader() {
+  const chip = document.getElementById('registro-chip'), last = document.getElementById('registro-last');
+  if (!chip) return;
+  chip.textContent = tasks.length;
+  if (_registroPrevCount !== null && tasks.length > _registroPrevCount) { chip.classList.remove('pop'); void chip.offsetWidth; chip.classList.add('pop'); }
+  _registroPrevCount = tasks.length;
+  const t = tasks[tasks.length - 1];
+  last.textContent = t ? `Última: ${t.name} · ${fmtShort(t.seconds)} · ${t.designer}` : 'Aún no hay tareas registradas hoy';
+}
+
 function renderTasks() {
   const list=document.getElementById('tasks-list');
   document.getElementById('task-count').textContent=`${tasks.length} tarea${tasks.length!==1?'s':''} registrada${tasks.length!==1?'s':''}`;
+  updateRegistroHeader();
   if (!tasks.length) {
     list.innerHTML='<div class="empty-state"><div class="icon">⏱</div>Aún no hay tareas registradas hoy</div>';
     document.getElementById('summary').style.display='none'; return;
@@ -3404,7 +3946,7 @@ function renderTasks() {
           <span class="tag tag-done">${t.status}</span>
           ${t.client!=='—'?`<span class="tag tag-client">${esc(t.client)}</span>`:''}
           ${t.isAjuste?`<span class="badge-ajuste">AJUSTE</span>`:''}
-          ${t.ajusteRound?`<span class="badge-ajuste-round${t.ajusteRound>=4?' fuera-contrato':''}">${t.ajusteRound}ª RONDA${t.ajusteRound>=4?' ⚠️':''}</span>`:''}
+          ${t.ajusteRound?`<span class="badge-ajuste-round${(t.client==='Novey'&&t.ajusteRound>3)?' fuera-contrato':''}">AJUSTE #${t.ajusteRound}${(t.client==='Novey'&&t.ajusteRound>3)?' ⚠️':''}</span>`:''}
           ${t.manual?`<span class="tag" style="background:rgba(117,10,139,0.15);color:#9B27AF;border:1px solid rgba(117,10,139,0.3)">📝 Manual</span>`:''}
           ${getSLABadge(t.seconds, t.type, t.qty||1)}
           ${t.notionLink?`<a href="${esc(t.notionLink)}" target="_blank" rel="noopener" class="tag" style="background:rgba(0,0,0,0.65);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:4px;">🔗 Notion</a>`:''}
@@ -3431,7 +3973,7 @@ function renderTasks() {
   document.getElementById('green-count').textContent=greens;
   document.getElementById('yellow-count').textContent=yellows;
   document.getElementById('red-count').textContent=reds;
-  document.getElementById('ajuste-count').textContent=tasks.filter(t=>t.isAjuste).length;
+  document.getElementById('ajuste-count').textContent=tasks.filter(t=>isAjusteTask(t) && !t.isEmplifi && t.category!=='No Diseño').length;
   document.getElementById('emplifi-count').textContent=tasks.filter(t=>t.isEmplifi).length;
 
   // Daily goal update — cada pieza de arte nuevo cuenta igual (1, o lo que
@@ -3458,6 +4000,19 @@ function renderTasks() {
     goalSub.textContent = `${fmtGoalNum(remaining)} arte${remaining!==1?'s':''} pendiente${remaining!==1?'s':''}`;
     goalRing.style.stroke = '#F57C20';
     goalText.style.color = '#F57C20';
+  }
+
+  // Barra de ajustes del día — piezas de ajuste completadas hoy (cualquier
+  // cliente). La escala /10 es solo una referencia visual, no una meta.
+  const ajustesHoy = doneTasksToday.filter(t => isAjusteTask(t) && t.category !== 'No Diseño');
+  const ajustesPzs = ajustesHoy.reduce((s,t) => s + taskPieceCount(t), 0);
+  const ajustesNovey = ajustesHoy.filter(t => t.client === 'Novey').reduce((s,t) => s + taskPieceCount(t), 0);
+  const ajBar = document.getElementById('ajustes-bar-fill');
+  if (ajBar) {
+    ajBar.style.width = Math.min(100, Math.round(ajustesPzs / DAILY_GOAL * 100)) + '%';
+    document.getElementById('ajustes-bar-num').textContent = ajustesPzs;
+    document.getElementById('ajustes-bar-word').textContent = ajustesPzs === 1 ? 'ajuste' : 'ajustes';
+    document.getElementById('ajustes-bar-sub').textContent = `${ajustesNovey} de Novey`;
   }
 
   // Anillo de Novey — misma escala /10 que el objetivo general, pero solo
@@ -3565,6 +4120,11 @@ initEmplifiReminders();
 // del SLA en un cierre inesperado del navegador.
 window.addEventListener('pagehide', () => { if (activeTasks.length > 0) saveActiveTasks(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && activeTasks.length > 0) saveActiveTasks(); });
+
+applyRegistroState(registroIsOpen());
+applyChecklistState(checklistIsOpen());
+renderChecklist();
+updateRegistroHeader();
 
 // ══ TEMA NAVIDEÑO ══════════════════════════════════════════════════
 // Decoración puramente visual (luces, nieve suave, gorro de Santa y franja de
